@@ -1,0 +1,2946 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Admin — RU UTFPR Guarapuava</title>
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231a1a1a'/%3E%3Cpath d='M8 8h4v12c0 2 1 3 4 3s4-1 4-3V8h4v12c0 4.5-3 7-8 7s-8-2.5-8-7V8z' fill='%23c8960c'/%3E%3C/svg%3E" />
+
+    <script src="db.js"></script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ─── DESIGN TOKENS ─── */
+      :root {
+        --bg-page: #0d0d0d;
+        --bg-surface: #1a1a1a;
+        --bg-sidebar: #121212;
+        --bg-surface-2: #222222;
+        --bg-surface-3: #2a2a2a;
+        --text-primary: #f5f5f5;
+        --text-secondary: #a0a0a0;
+        --text-muted: #666666;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-hover: rgba(255, 255, 255, 0.14);
+        --accent: #c8960c;
+        --accent-dark: #a87b0a;
+        --accent-light: #2a2207;
+        --accent-text: #f5c842;
+        --danger: #e24b4a;
+        --danger-light: #2a0a0a;
+        --danger-text: #f08080;
+        --warning: #ef9f27;
+        --warning-light: #2a1a05;
+        --warning-text: #f5c060;
+        --info: #378add;
+        --info-light: #0a1a2a;
+        --info-text: #7ab8f5;
+        --success: #4ade80;
+        --success-light: #0a1a0a;
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --sidebar-w: 230px;
+        font-family: "Inter", sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: var(--bg-page);
+        color: var(--text-primary);
+        min-width: 1024px;
+        line-height: 1.5;
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      a { text-decoration: none; }
+
+      /* ─── LAYOUT ─── */
+      .app-container {
+        display: flex;
+        height: 100vh;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .app-container.logged-in { opacity: 1; }
+
+      /* ─── SIDEBAR ─── */
+      .sidebar {
+        width: var(--sidebar-w);
+        background: var(--bg-sidebar);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        height: 100vh;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 100;
+      }
+
+      .sidebar-brand {
+        padding: 22px 20px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sidebar-brand-icon {
+        width: 36px;
+        height: 36px;
+        background: var(--accent-light);
+        color: var(--accent);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+      }
+
+      .utfpr-logo-sidebar {
+        height: 22px;
+        width: auto;
+        display: block;
+      }
+      .utfpr-logo-sidebar .st0 { fill: #F6C212; }
+      .utfpr-logo-sidebar .st1 { fill: #f5f5f5; }
+      .utfpr-logo-sidebar .st2 { fill: #f5f5f5; }
+
+      .utfpr-logo-login {
+        height: 44px;
+        width: auto;
+        margin-bottom: 10px;
+      }
+      .utfpr-logo-login .st0 { fill: #F6C212; }
+      .utfpr-logo-login .st1 { fill: #f5f5f5; }
+      .utfpr-logo-login .st2 { fill: #f5f5f5; }
+
+      .sidebar-brand-text {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+        line-height: 1.2;
+      }
+      .sidebar-brand-sub {
+        font-size: 10px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow-y: auto;
+      }
+
+      .sidebar-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: all 0.12s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-family: inherit;
+      }
+      .sidebar-nav-item i {
+        font-size: 18px;
+        width: 20px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+      .sidebar-nav-item:hover {
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+      }
+      .sidebar-nav-item.active {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+      .sidebar-nav-item.active i { color: var(--accent); }
+
+      .sidebar-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 8px 12px;
+      }
+
+      .sidebar-footer {
+        padding: 12px 10px;
+        border-top: 1px solid var(--border);
+      }
+      .sidebar-logout {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-muted);
+        transition: all 0.12s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        font-family: inherit;
+      }
+      .sidebar-logout:hover {
+        background: var(--danger-light);
+        color: var(--danger-text);
+      }
+      .sidebar-user-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px 10px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 8px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .sidebar-user-badge i {
+        font-size: 16px;
+        color: var(--accent);
+      }
+      .sidebar-user-role {
+        font-size: 10px;
+        opacity: 0.6;
+        font-weight: 400;
+      }
+
+      /* ─── MAIN ─── */
+      .main-area {
+        margin-left: var(--sidebar-w);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      .main-content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px 28px;
+      }
+
+      /* ─── TOPBAR ─── */
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      .topbar-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .topbar-sub {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 3px;
+      }
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .topbar-status {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 7px;
+      }
+      .status-pill {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+      .status-pill.online { color: var(--success); }
+      .status-pill .dot {
+        width: 6px;
+        height: 6px;
+      }
+
+      /* ─── SHARED CONTROLS ─── */
+      .section-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+      }
+      .select-ctrl {
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: "Inter", sans-serif;
+        cursor: pointer;
+        outline: none;
+        transition: border-color 0.12s;
+      }
+      .select-ctrl:focus { border-color: var(--accent); }
+      .select-sm { height: 32px; font-size: 12px; }
+      .select-ctrl[type="date"] { color-scheme: dark; }
+
+      .btn {
+        height: 36px;
+        padding: 0 14px;
+        border-radius: var(--radius-md);
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: "Inter", sans-serif;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.12s, opacity 0.12s;
+        white-space: nowrap;
+      }
+      .btn:active { opacity: 0.85; }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover { background: var(--accent-dark); }
+      .btn-success {
+        background: #166534;
+        color: var(--success);
+        border: 1px solid #166534;
+      }
+      .btn-success:hover { background: #1a7a3e; }
+      .btn-danger-outline {
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid var(--danger);
+      }
+      .btn-danger-outline:hover { background: var(--danger-light); }
+      .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+      .btn-outline {
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+      }
+      .btn-outline:hover {
+        border-color: var(--border-hover);
+        color: var(--text-primary);
+      }
+
+      .card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+
+      /* ─── DASHBOARD METRICS ─── */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .metric-card {
+        background: linear-gradient(145deg, var(--bg-surface) 0%, var(--bg-surface-2) 100%);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        transition: box-shadow 0.18s, transform 0.18s, border-color 0.18s;
+        position: relative;
+        overflow: hidden;
+      }
+      .metric-card.accent-top { border-top: 2px solid var(--accent); }
+      .metric-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 14px;
+      }
+      .icon-green { background: var(--accent-light); color: var(--accent); box-shadow: 0 0 0 1px rgba(200,150,12,0.2); }
+      .icon-red { background: var(--danger-light); color: var(--danger); box-shadow: 0 0 0 1px rgba(226,75,74,0.2); }
+      .icon-yellow { background: var(--warning-light); color: var(--warning); box-shadow: 0 0 0 1px rgba(239,159,39,0.2); }
+      .icon-blue { background: var(--info-light); color: var(--info); box-shadow: 0 0 0 1px rgba(55,138,221,0.2); }
+
+      .metric-value { font-size: 26px; font-weight: 600; color: var(--text-primary); line-height: 1.1; }
+      .metric-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+      .metric-delta { font-size: 12px; margin-top: 6px; display: flex; align-items: center; gap: 3px; }
+      .delta-up { color: var(--accent); }
+      .delta-muted { color: var(--text-muted); }
+      .delta-down { color: var(--danger); }
+
+      /* ─── CHARTS ─── */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .chart-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        min-height: 220px;
+      }
+      .chart-card canvas {
+        max-height: 200px;
+      }
+      .chart-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+      .chart-title { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+      .chart-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+      .chart-legend { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+      .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+      .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+      .legend-swatch.round { border-radius: 50%; }
+
+      /* ─── TABLE ─── */
+      .table-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .table-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .table-title { font-size: 14px; font-weight: 600; color: var(--text-primary); flex-shrink: 0; }
+      .table-controls { display: flex; align-items: center; gap: 8px; }
+      .search-wrap { position: relative; }
+      .search-wrap i {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 14px;
+        pointer-events: none;
+      }
+      .search-input {
+        height: 32px;
+        padding: 0 10px 0 32px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+        font-size: 12px;
+        font-family: "Inter", sans-serif;
+        outline: none;
+        width: 190px;
+        transition: border-color 0.12s;
+      }
+      .search-input:focus { border-color: var(--accent); }
+      .search-input::placeholder { color: var(--text-muted); }
+
+      table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+      thead th {
+        padding: 9px 18px;
+        text-align: left;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--border);
+        background: var(--bg-surface-2);
+      }
+      tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+      tbody tr:last-child { border-bottom: none; }
+      td { padding: 11px 18px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      td.mono { font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; color: var(--text-secondary); }
+      td.muted { color: var(--text-muted); }
+      td.small { font-size: 12px; color: var(--text-secondary); }
+
+      .table-footer {
+        padding: 11px 18px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .link-accent { color: var(--accent); font-weight: 500; cursor: pointer; }
+      .link-accent:hover { color: var(--accent-text); }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .badge-green { background: var(--accent-light); color: var(--accent-text); }
+      .badge-yellow { background: var(--warning-light); color: var(--warning-text); }
+      .badge-red { background: var(--danger-light); color: var(--danger-text); }
+      .badge-blue { background: var(--info-light); color: var(--info-text); }
+
+      .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+      .dot-on { background: var(--accent); }
+      .dot-off { background: var(--danger); }
+
+      /* ─── NOTIFICAÇÃO CATRACA ─── */
+      .catraca-notify {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        width: 320px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-hover);
+        border-left: 3px solid var(--accent);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        animation: slideIn 0.22s ease;
+      }
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .notify-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .notify-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+        animation: pulse 1.4s infinite;
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+      }
+      .notify-tag {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--accent-text);
+      }
+      .notify-name { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+      .notify-ra { font-size: 12px; color: var(--text-muted); font-family: "SF Mono", "Fira Code", monospace; margin-bottom: 14px; }
+      .notify-actions { display: flex; gap: 8px; }
+      .notify-actions .btn { flex: 1; justify-content: center; height: 34px; font-size: 13px; }
+      .btn-accept { background: #166534; color: var(--success); border: 1px solid #166534; }
+      .btn-accept:hover { background: #1a7a3e; }
+      .btn-reject { background: var(--danger-light); color: var(--danger-text); border: 1px solid var(--danger); }
+      .btn-reject:hover { background: #3a0a0a; }
+
+      /* ─── LOGIN ─── */
+      .login-overlay {
+        position: fixed;
+        inset: 0;
+        background: var(--bg-page);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+      }
+      .login-overlay.hidden {
+        display: none;
+      }
+      .login-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 32px 28px;
+        width: 100%;
+        max-width: 380px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+      }
+      .login-header { text-align: center; margin-bottom: 24px; }
+      .login-icon {
+        width: 48px;
+        height: 48px;
+        background: var(--accent-light);
+        color: var(--accent);
+        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 0 0 1px rgba(200, 150, 12, 0.2);
+      }
+      .login-title { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; }
+      .login-subtitle { font-size: 13px; color: var(--text-muted); }
+      .login-form { display: flex; flex-direction: column; gap: 16px; }
+      .login-error {
+        font-size: 12px;
+        color: var(--danger-text);
+        background: var(--danger-light);
+        padding: 8px 12px;
+        border-radius: var(--radius-md);
+        display: none;
+        border: 1px solid var(--danger);
+      }
+      .login-error.show { display: block; }
+      .login-btn { width: 100%; justify-content: center; height: 40px; font-size: 14px; }
+
+      /* ─── FORM CONTROLS ─── */
+      .form-group { margin-bottom: 14px; }
+      .form-label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+      }
+      .form-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+      }
+      .form-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--bg-surface-2);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: "Inter", sans-serif;
+        outline: none;
+        transition: border-color 0.12s;
+      }
+      .form-input:focus { border-color: var(--accent); }
+      .form-input::placeholder { color: var(--text-muted); }
+      select.form-input { cursor: pointer; }
+      textarea.form-input {
+        height: auto;
+        padding: 10px 12px;
+        resize: vertical;
+        min-height: 60px;
+      }
+
+      .input-group { display: flex; gap: 8px; }
+      .input-group .form-input { flex: 1; }
+      .input-group .btn { flex-shrink: 0; }
+
+      /* ─── TOGGLE ─── */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .toggle-row:last-of-type { border-bottom: none; }
+      .toggle-label { font-size: 13px; color: var(--text-primary); }
+      .toggle {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+      .toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+      .toggle-track {
+        position: absolute;
+        inset: 0;
+        background: var(--border-hover);
+        border-radius: 99px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .toggle-track::after {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.2s;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      }
+      .toggle input:checked + .toggle-track { background: var(--accent); }
+      .toggle input:checked + .toggle-track::after { transform: translateX(16px); }
+
+      /* ─── SECTION CARD ─── */
+      .section-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+      .section-card-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-card-title i { color: var(--accent); font-size: 18px; }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .form-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+      }
+
+      /* ─── VENDA PRESENCIAL ─── */
+      .venda-tipo-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .tipo-btn {
+        flex: 1;
+        padding: 14px;
+        border-radius: var(--radius-lg);
+        border: 2px solid var(--border);
+        background: var(--bg-surface-2);
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+        font-family: inherit;
+      }
+      .tipo-btn:hover { border-color: var(--border-hover); }
+      .tipo-btn.active {
+        border-color: var(--accent);
+        background: var(--accent-light);
+      }
+      .tipo-btn-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+      .tipo-btn-label { font-size: 14px; font-weight: 600; color: var(--text-primary); display: block; }
+      .tipo-btn-sub { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+      .venda-resumo {
+        background: var(--bg-surface-2);
+        border-radius: var(--radius-md);
+        padding: 16px;
+        margin: 16px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .venda-resumo-label { font-size: 12px; color: var(--text-muted); }
+      .venda-resumo-value { font-size: 24px; font-weight: 800; color: var(--accent); }
+
+      .venda-qr-area {
+        text-align: center;
+        padding: 20px;
+      }
+      .venda-qr-box {
+        display: inline-block;
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        box-shadow: 0 0 0 6px rgba(200, 150, 12, 0.08);
+      }
+      .venda-qr-box img { display: block; border-radius: 4px; }
+
+      .venda-success {
+        text-align: center;
+        padding: 24px;
+      }
+      .venda-success-icon {
+        font-size: 48px;
+        color: var(--success);
+        margin-bottom: 12px;
+      }
+      .venda-success-text { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+      .venda-success-sub { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+
+      /* ─── CARDÁPIO TABS ─── */
+      .cardapio-tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 20px;
+      }
+      .cardapio-tab {
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.12s;
+        background: none;
+        border-top: none;
+        border-left: none;
+        border-right: none;
+        font-family: inherit;
+      }
+      .cardapio-tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .cardapio-tab:hover { color: var(--text-secondary); }
+
+      .cardapio-content { display: none; }
+      .cardapio-content.active { display: block; }
+
+      /* ─── CALENDÁRIO MENSAL ─── */
+      .cal-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .cal-weekday {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        text-align: center;
+        padding: 6px 0;
+      }
+      .cal-day {
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: var(--bg-surface-2);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        transition: all 0.12s;
+        position: relative;
+      }
+      .cal-day:hover { border-color: var(--accent); }
+      .cal-day.empty { background: transparent; border: transparent; cursor: default; }
+      .cal-day.has-menu::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+      .cal-day.selected {
+        border-color: var(--accent);
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+
+      .cal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .cal-header-month {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .cal-nav {
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        cursor: pointer;
+        font-size: 18px;
+        padding: 0 8px;
+        font-family: inherit;
+        transition: color 0.12s;
+      }
+      .cal-nav:hover { color: var(--accent); }
+
+      /* ─── CONFIG ─── */
+      .config-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+      .config-card-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .config-card-title i { color: var(--accent); }
+
+      .config-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+      }
+
+      /* ─── CAIXA ─── */
+      .caixa-status-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .caixa-stat {
+        background: var(--bg-surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 18px;
+        text-align: center;
+      }
+      .caixa-stat-value {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-primary);
+      }
+      .caixa-stat-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      .caixa-aberto { border-left: 3px solid var(--accent); }
+      .caixa-fechado { border-left: 3px solid var(--success); }
+
+      /* ─── HISTÓRICO DE FECHAMENTOS ─── */
+      .fechamento-row {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .fechamento-row:last-child { border-bottom: none; }
+      .fechamento-date { color: var(--text-primary); font-weight: 500; }
+      .fechamento-info { color: var(--text-secondary); display: flex; gap: 16px; align-items: center; }
+
+      /* ─── UTILITIES ─── */
+      .mb-20 { margin-bottom: 20px; }
+      .mt-12 { margin-top: 12px; }
+      .text-center { text-align: center; }
+      .text-right { text-align: right; }
+      .flex-row { display: flex; gap: 12px; align-items: center; }
+      .gap-8 { gap: 8px; }
+
+      /* ─── SCROLLBAR ─── */
+      .main-content::-webkit-scrollbar { width: 6px; }
+      .main-content::-webkit-scrollbar-track { background: transparent; }
+      .main-content::-webkit-scrollbar-thumb { background: var(--bg-surface-3); border-radius: 99px; }
+      .main-content::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+      .sidebar-nav::-webkit-scrollbar { width: 4px; }
+      .sidebar-nav::-webkit-scrollbar-thumb { background: var(--bg-surface-3); border-radius: 99px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ═══ LOGIN ═══ -->
+    <div class="login-overlay" id="loginOverlay">
+      <div class="login-card">
+        <div class="login-header">
+          <svg class="utfpr-logo-login" viewBox="0 0 2333 874" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="st0" fill-rule="evenodd" clip-rule="evenodd" d="M952.069 736.445V146.661H1504.97V262.784H1099.76V736.445H952.069Z"/>
+            <path class="st1" d="M453.188 -0.000183105V424.792C453.188 550.226 413.118 632.439 300.351 632.439C187.582 632.439 147.547 550.226 147.547 424.792V-0.000183105H0V470.116C0 667.203 111.688 748.411 300.351 748.411C488.999 748.411 600.69 667.203 600.69 470.116V115.936H771.207V735.748H918.755V115.936H1505.87V-0.000183105H453.188Z"/>
+            <path class="st1" d="M1132.25 736.445V297.478H1504.97V413.53H1271.05V736.445H1132.25Z"/>
+            <path class="st1" d="M1568 735V297H1709.88C1763.65 297 1798.69 299.191 1815.02 303.573C1840.11 310.146 1861.12 324.487 1878.05 346.596C1894.97 368.506 1903.44 396.889 1903.44 431.746C1903.44 458.636 1898.56 481.243 1888.8 499.568C1879.04 517.892 1866.6 532.333 1851.46 542.889C1836.53 553.247 1821.29 560.119 1805.76 563.505C1784.65 567.688 1754.09 569.779 1714.06 569.779H1656.41V735H1568ZM1656.41 371.095V495.385H1704.8C1739.65 495.385 1762.95 493.094 1774.7 488.513C1786.45 483.932 1795.61 476.761 1802.18 467.001C1808.95 457.241 1812.33 445.888 1812.33 432.941C1812.33 417.007 1807.65 403.861 1798.29 393.503C1788.94 383.146 1777.09 376.673 1762.75 374.083C1752.2 372.091 1730.99 371.095 1699.13 371.095H1656.41Z"/>
+            <path class="st1" d="M1934.32 735V297H2120.41C2167.2 297 2201.15 300.984 2222.26 308.951C2243.57 316.719 2260.59 330.662 2273.34 350.779C2286.08 370.896 2292.46 393.902 2292.46 419.795C2292.46 452.66 2282.8 479.849 2263.48 501.36C2244.17 522.673 2215.29 536.117 2176.86 541.694C2195.98 552.849 2211.71 565.098 2224.05 578.443C2236.6 591.789 2253.43 615.491 2274.53 649.551L2328 735H2222.26L2158.34 639.692C2135.64 605.632 2120.11 584.22 2111.74 575.456C2103.38 566.492 2094.52 560.417 2085.16 557.231C2075.8 553.844 2060.97 552.151 2040.65 552.151H2022.73V735H1934.32ZM2022.73 482.239H2088.15C2130.56 482.239 2157.05 480.446 2167.6 476.861C2178.15 473.276 2186.42 467.101 2192.39 458.337C2198.37 449.573 2201.35 438.618 2201.35 425.472C2201.35 410.733 2197.37 398.881 2189.4 389.918C2181.64 380.756 2170.59 374.98 2156.25 372.589C2149.08 371.593 2127.57 371.095 2091.73 371.095H2022.73V482.239Z"/>
+            <path class="st2" d="M11.3164 791.008H24.0352V825.125C24.0352 830.539 24.1927 834.048 24.5078 835.652C25.0521 838.23 26.3411 840.307 28.375 841.883C30.4375 843.43 33.2448 844.203 36.7969 844.203C40.4062 844.203 43.1276 843.473 44.9609 842.012C46.7943 840.522 47.8971 838.703 48.2695 836.555C48.6419 834.406 48.8281 830.84 48.8281 825.855V791.008H61.5469V824.094C61.5469 831.656 61.2031 836.999 60.5156 840.121C59.8281 843.243 58.5534 845.879 56.6914 848.027C54.8581 850.176 52.3945 851.895 49.3008 853.184C46.207 854.444 42.168 855.074 37.1836 855.074C31.168 855.074 26.599 854.387 23.4766 853.012C20.3828 851.608 17.9336 849.803 16.1289 847.598C14.3242 845.363 13.1354 843.029 12.5625 840.594C11.7318 836.984 11.3164 831.656 11.3164 824.609V791.008ZM75.125 854V791.008H87.5L113.281 833.074V791.008H125.098V854H112.336L86.9414 812.922V854H75.125ZM138.203 854V791.008H150.922V854H138.203ZM179.152 854L156.637 791.008H170.43L186.371 837.629L201.797 791.008H215.289L192.73 854H179.152ZM221.777 854V791.008H268.484V801.664H234.496V815.629H266.121V826.242H234.496V843.387H269.688V854H221.777ZM280.516 854V791.008H307.285C314.017 791.008 318.901 791.581 321.938 792.727C325.003 793.844 327.452 795.849 329.285 798.742C331.118 801.635 332.035 804.944 332.035 808.668C332.035 813.395 330.646 817.305 327.867 820.398C325.089 823.464 320.935 825.397 315.406 826.199C318.156 827.803 320.419 829.565 322.195 831.484C324 833.404 326.421 836.812 329.457 841.711L337.148 854H321.938L312.742 840.293C309.477 835.395 307.242 832.315 306.039 831.055C304.836 829.766 303.561 828.892 302.215 828.434C300.868 827.947 298.734 827.703 295.812 827.703H293.234V854H280.516ZM293.234 817.648H302.645C308.746 817.648 312.556 817.391 314.074 816.875C315.592 816.359 316.781 815.471 317.641 814.211C318.5 812.951 318.93 811.375 318.93 809.484C318.93 807.365 318.357 805.66 317.211 804.371C316.094 803.053 314.504 802.223 312.441 801.879C311.41 801.736 308.316 801.664 303.16 801.664H293.234V817.648ZM340.844 833.504L353.219 832.301C353.964 836.454 355.467 839.505 357.73 841.453C360.022 843.401 363.102 844.375 366.969 844.375C371.065 844.375 374.145 843.516 376.207 841.797C378.298 840.049 379.344 838.016 379.344 835.695C379.344 834.206 378.9 832.945 378.012 831.914C377.152 830.854 375.634 829.938 373.457 829.164C371.967 828.648 368.573 827.732 363.273 826.414C356.456 824.724 351.672 822.647 348.922 820.184C345.055 816.717 343.121 812.492 343.121 807.508C343.121 804.299 344.023 801.306 345.828 798.527C347.661 795.72 350.283 793.586 353.691 792.125C357.129 790.664 361.268 789.934 366.109 789.934C374.016 789.934 379.96 791.667 383.941 795.133C387.952 798.599 390.057 803.225 390.258 809.012L377.539 809.57C376.995 806.333 375.82 804.013 374.016 802.609C372.24 801.177 369.561 800.461 365.98 800.461C362.285 800.461 359.392 801.22 357.301 802.738C355.954 803.712 355.281 805.016 355.281 806.648C355.281 808.138 355.911 809.413 357.172 810.473C358.776 811.819 362.672 813.223 368.859 814.684C375.047 816.145 379.616 817.663 382.566 819.238C385.546 820.785 387.866 822.919 389.527 825.641C391.217 828.333 392.062 831.671 392.062 835.652C392.062 839.262 391.06 842.642 389.055 845.793C387.049 848.944 384.214 851.293 380.547 852.84C376.88 854.358 372.311 855.117 366.84 855.117C358.876 855.117 352.76 853.284 348.492 849.617C344.224 845.922 341.674 840.551 340.844 833.504ZM402.375 854V791.008H415.094V854H402.375ZM427.211 791.008H450.457C455.699 791.008 459.695 791.409 462.445 792.211C466.141 793.299 469.306 795.233 471.941 798.012C474.577 800.79 476.582 804.199 477.957 808.238C479.332 812.249 480.02 817.204 480.02 823.105C480.02 828.29 479.375 832.759 478.086 836.512C476.51 841.095 474.262 844.805 471.34 847.641C469.134 849.789 466.155 851.465 462.402 852.668C459.595 853.556 455.842 854 451.145 854H427.211V791.008ZM439.93 801.664V843.387H449.426C452.978 843.387 455.542 843.186 457.117 842.785C459.18 842.27 460.884 841.396 462.23 840.164C463.605 838.932 464.723 836.913 465.582 834.105C466.441 831.27 466.871 827.417 466.871 822.547C466.871 817.677 466.441 813.939 465.582 811.332C464.723 808.725 463.52 806.691 461.973 805.23C460.426 803.77 458.464 802.781 456.086 802.266C454.31 801.865 450.829 801.664 445.645 801.664H439.93ZM547.652 854H533.816L528.316 839.691H503.137L497.938 854H484.445L508.98 791.008H522.43L547.652 854ZM524.234 829.078L515.555 805.703L507.047 829.078H524.234ZM554.398 791.008H577.645C582.887 791.008 586.883 791.409 589.633 792.211C593.328 793.299 596.493 795.233 599.129 798.012C601.764 800.79 603.77 804.199 605.145 808.238C606.52 812.249 607.207 817.204 607.207 823.105C607.207 828.29 606.562 832.759 605.273 836.512C603.698 841.095 601.449 844.805 598.527 847.641C596.322 849.789 593.342 851.465 589.59 852.668C586.783 853.556 583.03 854 578.332 854H554.398V791.008ZM567.117 801.664V843.387H576.613C580.165 843.387 582.729 843.186 584.305 842.785C586.367 842.27 588.072 841.396 589.418 840.164C590.793 838.932 591.91 836.913 592.77 834.105C593.629 831.27 594.059 827.417 594.059 822.547C594.059 817.677 593.629 813.939 592.77 811.332C591.91 808.725 590.707 806.691 589.16 805.23C587.613 803.77 585.651 802.781 583.273 802.266C581.497 801.865 578.017 801.664 572.832 801.664H567.117ZM618.035 854V791.008H664.742V801.664H630.754V815.629H662.379V826.242H630.754V843.387H665.945V854H618.035ZM715.402 854V801.664H696.711V791.008H746.77V801.664H728.121V854H715.402ZM755.02 854V791.008H801.727V801.664H767.738V815.629H799.363V826.242H767.738V843.387H802.93V854H755.02ZM854.02 830.84L866.352 834.75C864.461 841.625 861.31 846.738 856.898 850.09C852.516 853.413 846.944 855.074 840.184 855.074C831.819 855.074 824.944 852.224 819.559 846.523C814.173 840.794 811.48 832.974 811.48 823.062C811.48 812.578 814.188 804.443 819.602 798.656C825.016 792.841 832.134 789.934 840.957 789.934C848.663 789.934 854.922 792.211 859.734 796.766C862.599 799.458 864.747 803.326 866.18 808.367L853.59 811.375C852.845 808.109 851.284 805.531 848.906 803.641C846.557 801.75 843.693 800.805 840.312 800.805C835.643 800.805 831.848 802.48 828.926 805.832C826.033 809.184 824.586 814.612 824.586 822.117C824.586 830.081 826.018 835.753 828.883 839.133C831.747 842.513 835.471 844.203 840.055 844.203C843.435 844.203 846.342 843.129 848.777 840.98C851.212 838.832 852.96 835.452 854.02 830.84ZM877.438 854V791.008H889.812L915.594 833.074V791.008H927.41V854H914.648L889.254 812.922V854H877.438ZM938.324 822.891C938.324 816.474 939.284 811.089 941.203 806.734C942.635 803.526 944.583 800.647 947.047 798.098C949.539 795.548 952.26 793.658 955.211 792.426C959.135 790.764 963.661 789.934 968.789 789.934C978.07 789.934 985.49 792.812 991.047 798.57C996.633 804.328 999.426 812.335 999.426 822.59C999.426 832.759 996.661 840.723 991.133 846.48C985.604 852.21 978.214 855.074 968.961 855.074C959.594 855.074 952.146 852.224 946.617 846.523C941.089 840.794 938.324 832.917 938.324 822.891ZM951.43 822.461C951.43 829.594 953.077 835.008 956.371 838.703C959.665 842.37 963.848 844.203 968.918 844.203C973.988 844.203 978.142 842.384 981.379 838.746C984.645 835.079 986.277 829.594 986.277 822.289C986.277 815.07 984.688 809.685 981.508 806.133C978.357 802.581 974.16 800.805 968.918 800.805C963.676 800.805 959.451 802.609 956.242 806.219C953.034 809.799 951.43 815.214 951.43 822.461ZM1009.74 854V791.523H1022.46V843.387H1054.08V854H1009.74ZM1060.61 822.891C1060.61 816.474 1061.57 811.089 1063.49 806.734C1064.92 803.526 1066.87 800.647 1069.34 798.098C1071.83 795.548 1074.55 793.658 1077.5 792.426C1081.42 790.764 1085.95 789.934 1091.08 789.934C1100.36 789.934 1107.78 792.812 1113.34 798.57C1118.92 804.328 1121.71 812.335 1121.71 822.59C1121.71 832.759 1118.95 840.723 1113.42 846.48C1107.89 852.21 1100.5 855.074 1091.25 855.074C1081.88 855.074 1074.43 852.224 1068.91 846.523C1063.38 840.794 1060.61 832.917 1060.61 822.891ZM1073.72 822.461C1073.72 829.594 1075.37 835.008 1078.66 838.703C1081.95 842.37 1086.14 844.203 1091.21 844.203C1096.28 844.203 1100.43 842.384 1103.67 838.746C1106.93 835.079 1108.57 829.594 1108.57 822.289C1108.57 815.07 1106.98 809.685 1103.8 806.133C1100.65 802.581 1096.45 800.805 1091.21 800.805C1085.96 800.805 1081.74 802.609 1078.53 806.219C1075.32 809.799 1073.72 815.214 1073.72 822.461ZM1083.34 787.398L1089.27 774.551H1102.81L1090.99 787.398H1083.34ZM1160.99 830.84V820.227H1188.4V845.32C1185.74 847.898 1181.87 850.176 1176.8 852.152C1171.76 854.1 1166.65 855.074 1161.46 855.074C1154.87 855.074 1149.13 853.699 1144.23 850.949C1139.33 848.171 1135.65 844.217 1133.19 839.09C1130.72 833.934 1129.49 828.333 1129.49 822.289C1129.49 815.729 1130.87 809.9 1133.62 804.801C1136.37 799.702 1140.39 795.792 1145.69 793.07C1149.73 790.979 1154.76 789.934 1160.77 789.934C1168.59 789.934 1174.7 791.581 1179.08 794.875C1183.49 798.141 1186.33 802.667 1187.59 808.453L1174.95 810.816C1174.07 807.723 1172.39 805.288 1169.93 803.512C1167.49 801.707 1164.44 800.805 1160.77 800.805C1155.22 800.805 1150.79 802.566 1147.5 806.09C1144.23 809.613 1142.6 814.841 1142.6 821.773C1142.6 829.25 1144.26 834.865 1147.58 838.617C1150.9 842.341 1155.26 844.203 1160.64 844.203C1163.31 844.203 1165.97 843.688 1168.64 842.656C1171.33 841.596 1173.64 840.322 1175.55 838.832V830.84H1160.99ZM1199.79 854V791.008H1212.51V854H1199.79ZM1264.97 830.84L1277.3 834.75C1275.41 841.625 1272.26 846.738 1267.85 850.09C1263.47 853.413 1257.9 855.074 1251.14 855.074C1242.77 855.074 1235.9 852.224 1230.51 846.523C1225.13 840.794 1222.43 832.974 1222.43 823.062C1222.43 812.578 1225.14 804.443 1230.55 798.656C1235.97 792.841 1243.09 789.934 1251.91 789.934C1259.62 789.934 1265.88 792.211 1270.69 796.766C1273.55 799.458 1275.7 803.326 1277.13 808.367L1264.54 811.375C1263.8 808.109 1262.24 805.531 1259.86 803.641C1257.51 801.75 1254.65 800.805 1251.27 800.805C1246.6 800.805 1242.8 802.48 1239.88 805.832C1236.99 809.184 1235.54 814.612 1235.54 822.117C1235.54 830.081 1236.97 835.753 1239.84 839.133C1242.7 842.513 1246.42 844.203 1251.01 844.203C1254.39 844.203 1257.3 843.129 1259.73 840.98C1262.17 838.832 1263.91 835.452 1264.97 830.84ZM1345.07 854H1331.23L1325.73 839.691H1300.55L1295.35 854H1281.86L1306.39 791.008H1319.84L1345.07 854ZM1321.65 829.078L1312.97 805.703L1304.46 829.078H1321.65ZM1373.17 854V791.008H1416.35V801.664H1385.89V816.574H1412.18V827.23H1385.89V854H1373.17ZM1426.88 854V791.008H1473.59V801.664H1439.6V815.629H1471.22V826.242H1439.6V843.387H1474.79V854H1426.88ZM1485.53 791.008H1508.78C1514.02 791.008 1518.02 791.409 1520.77 792.211C1524.46 793.299 1527.63 795.233 1530.26 798.012C1532.9 800.79 1534.9 804.199 1536.28 808.238C1537.65 812.249 1538.34 817.204 1538.34 823.105C1538.34 828.29 1537.7 832.759 1536.41 836.512C1534.83 841.095 1532.58 844.805 1529.66 847.641C1527.45 849.789 1524.48 851.465 1520.72 852.668C1517.92 853.556 1514.16 854 1509.46 854H1485.53V791.008ZM1498.25 801.664V843.387H1507.75C1511.3 843.387 1513.86 843.186 1515.44 842.785C1517.5 842.27 1519.2 841.396 1520.55 840.164C1521.93 838.932 1523.04 836.913 1523.9 834.105C1524.76 831.27 1525.19 827.417 1525.19 822.547C1525.19 817.677 1524.76 813.939 1523.9 811.332C1523.04 808.725 1521.84 806.691 1520.29 805.23C1518.75 803.77 1516.78 802.781 1514.41 802.266C1512.63 801.865 1509.15 801.664 1503.96 801.664H1498.25ZM1549.17 854V791.008H1595.88V801.664H1561.89V815.629H1593.51V826.242H1561.89V843.387H1597.08V854H1549.17ZM1607.91 854V791.008H1634.68C1641.41 791.008 1646.29 791.581 1649.33 792.727C1652.39 793.844 1654.84 795.849 1656.68 798.742C1658.51 801.635 1659.43 804.944 1659.43 808.668C1659.43 813.395 1658.04 817.305 1655.26 820.398C1652.48 823.464 1648.33 825.397 1642.8 826.199C1645.55 827.803 1647.81 829.565 1649.59 831.484C1651.39 833.404 1653.81 836.812 1656.85 841.711L1664.54 854H1649.33L1640.13 840.293C1636.87 835.395 1634.63 832.315 1633.43 831.055C1632.23 829.766 1630.95 828.892 1629.61 828.434C1628.26 827.947 1626.12 827.703 1623.2 827.703H1620.62V854H1607.91ZM1620.62 817.648H1630.04C1636.14 817.648 1639.95 817.391 1641.46 816.875C1642.98 816.359 1644.17 815.471 1645.03 814.211C1645.89 812.951 1646.32 811.375 1646.32 809.484C1646.32 807.365 1645.75 805.66 1644.6 804.371C1643.48 803.053 1641.89 802.223 1639.83 801.879C1638.8 801.736 1635.71 801.664 1630.55 801.664H1620.62V817.648ZM1728.26 854H1714.43L1708.93 839.691H1683.75L1678.55 854H1665.05L1689.59 791.008H1703.04L1728.26 854ZM1704.84 829.078L1696.16 805.703L1687.66 829.078H1704.84ZM1735.39 854V791.523H1748.11V843.387H1779.74V854H1735.39ZM1811.66 791.008H1834.91C1840.15 791.008 1844.15 791.409 1846.9 792.211C1850.59 793.299 1853.76 795.233 1856.39 798.012C1859.03 800.79 1861.04 804.199 1862.41 808.238C1863.79 812.249 1864.47 817.204 1864.47 823.105C1864.47 828.29 1863.83 832.759 1862.54 836.512C1860.96 841.095 1858.71 844.805 1855.79 847.641C1853.59 849.789 1850.61 851.465 1846.86 852.668C1844.05 853.556 1840.3 854 1835.6 854H1811.66V791.008ZM1824.38 801.664V843.387H1833.88C1837.43 843.387 1839.99 843.186 1841.57 842.785C1843.63 842.27 1845.34 841.396 1846.68 840.164C1848.06 838.932 1849.18 836.913 1850.04 834.105C1850.89 831.27 1851.32 827.417 1851.32 822.547C1851.32 817.677 1850.89 813.939 1850.04 811.332C1849.18 808.725 1847.97 806.691 1846.43 805.23C1844.88 803.77 1842.92 802.781 1840.54 802.266C1838.76 801.865 1835.28 801.664 1830.1 801.664H1824.38ZM1872.72 822.891C1872.72 816.474 1873.68 811.089 1875.6 806.734C1877.03 803.526 1878.98 800.647 1881.45 798.098C1883.94 795.548 1886.66 793.658 1889.61 792.426C1893.53 790.764 1898.06 789.934 1903.19 789.934C1912.47 789.934 1919.89 792.812 1925.45 798.57C1931.03 804.328 1933.82 812.335 1933.82 822.59C1933.82 832.759 1931.06 840.723 1925.53 846.48C1920 852.21 1912.61 855.074 1903.36 855.074C1893.99 855.074 1886.54 852.224 1881.02 846.523C1875.49 840.794 1872.72 832.917 1872.72 822.891ZM1885.83 822.461C1885.83 829.594 1887.48 835.008 1890.77 838.703C1894.06 842.37 1898.25 844.203 1903.32 844.203C1908.39 844.203 1912.54 842.384 1915.78 838.746C1919.04 835.079 1920.68 829.594 1920.68 822.289C1920.68 815.07 1919.09 809.685 1915.91 806.133C1912.76 802.581 1908.56 800.805 1903.32 800.805C1898.07 800.805 1893.85 802.609 1890.64 806.219C1887.43 809.799 1885.83 815.214 1885.83 822.461ZM1968.29 854V791.008H1988.7C1996.43 791.008 2001.47 791.323 2003.82 791.953C2007.43 792.898 2010.45 794.961 2012.89 798.141C2015.32 801.292 2016.54 805.374 2016.54 810.387C2016.54 814.254 2015.84 817.505 2014.43 820.141C2013.03 822.776 2011.24 824.853 2009.06 826.371C2006.91 827.861 2004.72 828.849 2002.49 829.336C1999.45 829.938 1995.05 830.238 1989.3 830.238H1981V854H1968.29ZM1981 801.664V819.539H1987.96C1992.98 819.539 1996.33 819.21 1998.02 818.551C1999.71 817.892 2001.03 816.861 2001.97 815.457C2002.95 814.053 2003.43 812.421 2003.43 810.559C2003.43 808.267 2002.76 806.376 2001.41 804.887C2000.07 803.397 1998.36 802.466 1996.3 802.094C1994.78 801.807 1991.73 801.664 1987.15 801.664H1981ZM2077.25 854H2063.42L2057.92 839.691H2032.74L2027.54 854H2014.05L2038.58 791.008H2052.03L2077.25 854ZM2053.84 829.078L2045.16 805.703L2036.65 829.078H2053.84ZM2084.09 854V791.008H2110.86C2117.59 791.008 2122.47 791.581 2125.51 792.727C2128.57 793.844 2131.02 795.849 2132.86 798.742C2134.69 801.635 2135.61 804.944 2135.61 808.668C2135.61 813.395 2134.22 817.305 2131.44 820.398C2128.66 823.464 2124.51 825.397 2118.98 826.199C2121.73 827.803 2123.99 829.565 2125.77 831.484C2127.57 833.404 2129.99 836.812 2133.03 841.711L2140.72 854H2125.51L2116.31 840.293C2113.05 835.395 2110.81 832.315 2109.61 831.055C2108.41 829.766 2107.13 828.892 2105.79 828.434C2104.44 827.947 2102.3 827.703 2099.38 827.703H2096.8V854H2084.09ZM2096.8 817.648H2106.21C2112.32 817.648 2116.13 817.391 2117.64 816.875C2119.16 816.359 2120.35 815.471 2121.21 814.211C2122.07 812.951 2122.5 811.375 2122.5 809.484C2122.5 807.365 2121.93 805.66 2120.78 804.371C2119.66 803.053 2118.07 802.223 2116.01 801.879C2114.98 801.736 2111.89 801.664 2106.73 801.664H2096.8V817.648ZM2204.44 854H2190.61L2185.11 839.691H2159.93L2154.73 854H2141.23L2165.77 791.008H2179.22L2204.44 854ZM2181.02 829.078L2172.34 805.703L2163.84 829.078H2181.02ZM2211.36 854V791.008H2223.73L2249.52 833.074V791.008H2261.33V854H2248.57L2223.18 812.922V854H2211.36ZM2331.63 854H2317.79L2312.29 839.691H2287.11L2281.91 854H2268.42L2292.96 791.008H2306.41L2331.63 854ZM2308.21 829.078L2299.53 805.703L2291.02 829.078H2308.21ZM2292.23 787.398L2298.16 774.551H2311.69L2299.88 787.398H2292.23Z"/>
+          </svg>
+          <div class="login-title">Restaurante Universitário</div>
+          <div class="login-subtitle">Acesso ao painel administrativo</div>
+        </div>
+        <form class="login-form" id="loginForm">
+          <div id="loginError" class="login-error">
+            <i class="ti ti-alert-circle"></i>
+            <span id="loginErrorText">Usuário ou senha inválidos</span>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Usuário</label>
+            <input type="text" class="form-input" id="loginUser" placeholder="admin" required autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Senha</label>
+            <input type="password" class="form-input" id="loginPass" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary login-btn">
+            <i class="ti ti-login"></i> Entrar
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══ APP CONTAINER ═══ -->
+    <div class="app-container" id="appContainer">
+
+      <!-- ═══ SIDEBAR ═══ -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <svg class="utfpr-logo-sidebar" viewBox="0 0 2333 874" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path class="st0" fill-rule="evenodd" clip-rule="evenodd" d="M952.069 736.445V146.661H1504.97V262.784H1099.76V736.445H952.069Z"/>
+            <path class="st1" d="M453.188 -0.000183105V424.792C453.188 550.226 413.118 632.439 300.351 632.439C187.582 632.439 147.547 550.226 147.547 424.792V-0.000183105H0V470.116C0 667.203 111.688 748.411 300.351 748.411C488.999 748.411 600.69 667.203 600.69 470.116V115.936H771.207V735.748H918.755V115.936H1505.87V-0.000183105H453.188Z"/>
+            <path class="st1" d="M1132.25 736.445V297.478H1504.97V413.53H1271.05V736.445H1132.25Z"/>
+            <path class="st1" d="M1568 735V297H1709.88C1763.65 297 1798.69 299.191 1815.02 303.573C1840.11 310.146 1861.12 324.487 1878.05 346.596C1894.97 368.506 1903.44 396.889 1903.44 431.746C1903.44 458.636 1898.56 481.243 1888.8 499.568C1879.04 517.892 1866.6 532.333 1851.46 542.889C1836.53 553.247 1821.29 560.119 1805.76 563.505C1784.65 567.688 1754.09 569.779 1714.06 569.779H1656.41V735H1568ZM1656.41 371.095V495.385H1704.8C1739.65 495.385 1762.95 493.094 1774.7 488.513C1786.45 483.932 1795.61 476.761 1802.18 467.001C1808.95 457.241 1812.33 445.888 1812.33 432.941C1812.33 417.007 1807.65 403.861 1798.29 393.503C1788.94 383.146 1777.09 376.673 1762.75 374.083C1752.2 372.091 1730.99 371.095 1699.13 371.095H1656.41Z"/>
+            <path class="st1" d="M1934.32 735V297H2120.41C2167.2 297 2201.15 300.984 2222.26 308.951C2243.57 316.719 2260.59 330.662 2273.34 350.779C2286.08 370.896 2292.46 393.902 2292.46 419.795C2292.46 452.66 2282.8 479.849 2263.48 501.36C2244.17 522.673 2215.29 536.117 2176.86 541.694C2195.98 552.849 2211.71 565.098 2224.05 578.443C2236.6 591.789 2253.43 615.491 2274.53 649.551L2328 735H2222.26L2158.34 639.692C2135.64 605.632 2120.11 584.22 2111.74 575.456C2103.38 566.492 2094.52 560.417 2085.16 557.231C2075.8 553.844 2060.97 552.151 2040.65 552.151H2022.73V735H1934.32ZM2022.73 482.239H2088.15C2130.56 482.239 2157.05 480.446 2167.6 476.861C2178.15 473.276 2186.42 467.101 2192.39 458.337C2198.37 449.573 2201.35 438.618 2201.35 425.472C2201.35 410.733 2197.37 398.881 2189.4 389.918C2181.64 380.756 2170.59 374.98 2156.25 372.589C2149.08 371.593 2127.57 371.095 2091.73 371.095H2022.73V482.239Z"/>
+            <path class="st2" d="M11.3164 791.008H24.0352V825.125C24.0352 830.539 24.1927 834.048 24.5078 835.652C25.0521 838.23 26.3411 840.307 28.375 841.883C30.4375 843.43 33.2448 844.203 36.7969 844.203C40.4062 844.203 43.1276 843.473 44.9609 842.012C46.7943 840.522 47.8971 838.703 48.2695 836.555C48.6419 834.406 48.8281 830.84 48.8281 825.855V791.008H61.5469V824.094C61.5469 831.656 61.2031 836.999 60.5156 840.121C59.8281 843.243 58.5534 845.879 56.6914 848.027C54.8581 850.176 52.3945 851.895 49.3008 853.184C46.207 854.444 42.168 855.074 37.1836 855.074C31.168 855.074 26.599 854.387 23.4766 853.012C20.3828 851.608 17.9336 849.803 16.1289 847.598C14.3242 845.363 13.1354 843.029 12.5625 840.594C11.7318 836.984 11.3164 831.656 11.3164 824.609V791.008ZM75.125 854V791.008H87.5L113.281 833.074V791.008H125.098V854H112.336L86.9414 812.922V854H75.125ZM138.203 854V791.008H150.922V854H138.203ZM179.152 854L156.637 791.008H170.43L186.371 837.629L201.797 791.008H215.289L192.73 854H179.152ZM221.777 854V791.008H268.484V801.664H234.496V815.629H266.121V826.242H234.496V843.387H269.688V854H221.777ZM280.516 854V791.008H307.285C314.017 791.008 318.901 791.581 321.938 792.727C325.003 793.844 327.452 795.849 329.285 798.742C331.118 801.635 332.035 804.944 332.035 808.668C332.035 813.395 330.646 817.305 327.867 820.398C325.089 823.464 320.935 825.397 315.406 826.199C318.156 827.803 320.419 829.565 322.195 831.484C324 833.404 326.421 836.812 329.457 841.711L337.148 854H321.938L312.742 840.293C309.477 835.395 307.242 832.315 306.039 831.055C304.836 829.766 303.561 828.892 302.215 828.434C300.868 827.947 298.734 827.703 295.812 827.703H293.234V854H280.516ZM293.234 817.648H302.645C308.746 817.648 312.556 817.391 314.074 816.875C315.592 816.359 316.781 815.471 317.641 814.211C318.5 812.951 318.93 811.375 318.93 809.484C318.93 807.365 318.357 805.66 317.211 804.371C316.094 803.053 314.504 802.223 312.441 801.879C311.41 801.736 308.316 801.664 303.16 801.664H293.234V817.648ZM340.844 833.504L353.219 832.301C353.964 836.454 355.467 839.505 357.73 841.453C360.022 843.401 363.102 844.375 366.969 844.375C371.065 844.375 374.145 843.516 376.207 841.797C378.298 840.049 379.344 838.016 379.344 835.695C379.344 834.206 378.9 832.945 378.012 831.914C377.152 830.854 375.634 829.938 373.457 829.164C371.967 828.648 368.573 827.732 363.273 826.414C356.456 824.724 351.672 822.647 348.922 820.184C345.055 816.717 343.121 812.492 343.121 807.508C343.121 804.299 344.023 801.306 345.828 798.527C347.661 795.72 350.283 793.586 353.691 792.125C357.129 790.664 361.268 789.934 366.109 789.934C374.016 789.934 379.96 791.667 383.941 795.133C387.952 798.599 390.057 803.225 390.258 809.012L377.539 809.57C376.995 806.333 375.82 804.013 374.016 802.609C372.24 801.177 369.561 800.461 365.98 800.461C362.285 800.461 359.392 801.22 357.301 802.738C355.954 803.712 355.281 805.016 355.281 806.648C355.281 808.138 355.911 809.413 357.172 810.473C358.776 811.819 362.672 813.223 368.859 814.684C375.047 816.145 379.616 817.663 382.566 819.238C385.546 820.785 387.866 822.919 389.527 825.641C391.217 828.333 392.062 831.671 392.062 835.652C392.062 839.262 391.06 842.642 389.055 845.793C387.049 848.944 384.214 851.293 380.547 852.84C376.88 854.358 372.311 855.117 366.84 855.117C358.876 855.117 352.76 853.284 348.492 849.617C344.224 845.922 341.674 840.551 340.844 833.504ZM402.375 854V791.008H415.094V854H402.375ZM427.211 791.008H450.457C455.699 791.008 459.695 791.409 462.445 792.211C466.141 793.299 469.306 795.233 471.941 798.012C474.577 800.79 476.582 804.199 477.957 808.238C479.332 812.249 480.02 817.204 480.02 823.105C480.02 828.29 479.375 832.759 478.086 836.512C476.51 841.095 474.262 844.805 471.34 847.641C469.134 849.789 466.155 851.465 462.402 852.668C459.595 853.556 455.842 854 451.145 854H427.211V791.008ZM439.93 801.664V843.387H449.426C452.978 843.387 455.542 843.186 457.117 842.785C459.18 842.27 460.884 841.396 462.23 840.164C463.605 838.932 464.723 836.913 465.582 834.105C466.441 831.27 466.871 827.417 466.871 822.547C466.871 817.677 466.441 813.939 465.582 811.332C464.723 808.725 463.52 806.691 461.973 805.23C460.426 803.77 458.464 802.781 456.086 802.266C454.31 801.865 450.829 801.664 445.645 801.664H439.93ZM547.652 854H533.816L528.316 839.691H503.137L497.938 854H484.445L508.98 791.008H522.43L547.652 854ZM524.234 829.078L515.555 805.703L507.047 829.078H524.234ZM554.398 791.008H577.645C582.887 791.008 586.883 791.409 589.633 792.211C593.328 793.299 596.493 795.233 599.129 798.012C601.764 800.79 603.77 804.199 605.145 808.238C606.52 812.249 607.207 817.204 607.207 823.105C607.207 828.29 606.562 832.759 605.273 836.512C603.698 841.095 601.449 844.805 598.527 847.641C596.322 849.789 593.342 851.465 589.59 852.668C586.783 853.556 583.03 854 578.332 854H554.398V791.008ZM567.117 801.664V843.387H576.613C580.165 843.387 582.729 843.186 584.305 842.785C586.367 842.27 588.072 841.396 589.418 840.164C590.793 838.932 591.91 836.913 592.77 834.105C593.629 831.27 594.059 827.417 594.059 822.547C594.059 817.677 593.629 813.939 592.77 811.332C591.91 808.725 590.707 806.691 589.16 805.23C587.613 803.77 585.651 802.781 583.273 802.266C581.497 801.865 578.017 801.664 572.832 801.664H567.117ZM618.035 854V791.008H664.742V801.664H630.754V815.629H662.379V826.242H630.754V843.387H665.945V854H618.035ZM715.402 854V801.664H696.711V791.008H746.77V801.664H728.121V854H715.402ZM755.02 854V791.008H801.727V801.664H767.738V815.629H799.363V826.242H767.738V843.387H802.93V854H755.02ZM854.02 830.84L866.352 834.75C864.461 841.625 863.31 846.738 858.898 850.09C854.516 853.413 848.944 855.074 842.184 855.074C833.819 855.074 826.944 852.224 821.559 846.523C816.173 840.794 813.48 832.974 813.48 823.062C813.48 812.578 816.188 804.443 821.602 798.656C827.016 792.841 834.134 789.934 842.957 789.934C850.663 789.934 856.922 792.211 861.734 796.766C864.599 799.458 866.747 803.326 868.18 808.367L855.59 811.375C854.845 808.109 853.284 805.531 850.906 803.641C848.557 801.75 845.693 800.805 842.312 800.805C837.643 800.805 833.848 802.48 830.926 805.832C828.033 809.184 826.586 814.612 826.586 822.117C826.586 830.081 828.018 835.753 830.883 839.133C833.747 842.513 837.471 844.203 842.055 844.203C845.435 844.203 848.342 843.129 850.777 840.98C853.212 838.832 854.96 835.452 856.02 830.84H854.02Z"/>
+          </svg>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="sidebar-nav-item active" data-section="dashboard" onclick="navigateTo('dashboard')">
+            <i class="ti ti-dashboard"></i> Dashboard
+          </button>
+          <button class="sidebar-nav-item" data-section="vendas" onclick="navigateTo('vendas')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+              <rect x="2" y="5" width="20" height="14" rx="2"/>
+              <line x1="2" y1="11" x2="22" y2="11"/>
+              <circle cx="12" cy="16" r="1.5" fill="currentColor"/>
+              <path d="M7 5v2M17 5v2"/>
+              <circle cx="7" cy="14" r="1" fill="currentColor"/>
+              <circle cx="17" cy="14" r="1" fill="currentColor"/>
+            </svg>
+            Venda Presencial
+          </button>
+          <button class="sidebar-nav-item" data-section="cardapio" onclick="navigateTo('cardapio')">
+            <i class="ti ti-menu-2"></i> Cardápio
+          </button>
+          <button class="sidebar-nav-item" data-section="config" onclick="navigateTo('config')">
+            <i class="ti ti-settings"></i> Configurações
+          </button>
+          <button class="sidebar-nav-item" data-section="caixa" onclick="navigateTo('caixa')">
+            <i class="ti ti-report-money"></i> Fechamento de Caixa
+          </button>
+
+          <div class="sidebar-divider"></div>
+
+          <button class="sidebar-nav-item" data-section="ajuda" onclick="navigateTo('dashboard')" style="cursor:default;opacity:0.5">
+            <i class="ti ti-question-mark"></i> Ajuda
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="sidebar-user-badge" id="userBadge" onclick="navigateTo('perfil')" style="cursor:pointer;width:100%;text-align:left;border:none;background:none;font-family:inherit"></button>
+          <button class="sidebar-logout" onclick="logout()">
+            <i class="ti ti-logout"></i> Sair
+          </button>
+        </div>
+      </aside>
+
+      <!-- ═══ MAIN CONTENT ═══ -->
+      <div class="main-area">
+
+        <!-- TOPBAR -->
+        <div style="padding: 20px 28px 0 28px; flex-shrink:0;">
+          <div class="topbar" style="margin-bottom:0">
+            <div>
+              <div class="topbar-title" id="pageTitle">Dashboard</div>
+              <div class="topbar-sub" id="pageSubtitle">
+                Sexta-feira, 29 de maio de 2026 · Almoço em andamento
+              </div>
+              <div class="topbar-status">
+                <span class="status-pill online">
+                  <span class="dot dot-on"></span>Catraca operando
+                </span>
+                <span class="status-pill online">
+                  <span class="dot dot-on"></span>Servidor online
+                </span>
+              </div>
+            </div>
+            <div class="topbar-actions" id="topbarActions">
+              <div style="display:flex;align-items:center;gap:6px">
+                <label style="font-size:11px;color:var(--text-muted);white-space:nowrap">De</label>
+                <input type="date" class="select-ctrl select-sm" id="filterDataInicio" style="width:140px" onchange="aplicarFiltroData()" />
+                <label style="font-size:11px;color:var(--text-muted);white-space:nowrap">Até</label>
+                <input type="date" class="select-ctrl select-sm" id="filterDataFim" style="width:140px" onchange="aplicarFiltroData()" />
+              </div>
+              <select class="select-ctrl" id="periodSelect" onchange="dashboardPeriod=this.value;document.getElementById('filterDataInicio').value='';document.getElementById('filterDataFim').value='';atualizarDashboard()">
+                <option value="hoje">Hoje</option>
+                <option value="semana">Esta semana</option>
+                <option value="mes">Este mês</option>
+                <option value="30dias">Últimos 30 dias</option>
+              </select>
+              <button class="btn btn-primary" onclick="exportarRelatorio()">
+                <i class="ti ti-download"></i> Exportar
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-content" id="mainContent">
+
+          <!-- ════════ SECTION: DASHBOARD ════════ -->
+          <div id="section-dashboard" class="page-section">
+
+            <div class="section-label">Métricas do dia</div>
+            <div class="metrics-grid" id="metricsGrid">
+              <div class="metric-card accent-top">
+                <div class="metric-icon icon-green"><i class="ti ti-ticket"></i></div>
+                <div class="metric-value" id="metricFichas">0</div>
+                <div class="metric-label">Fichas usadas hoje</div>
+                <div class="metric-delta delta-muted">
+                  <i class="ti ti-clock" style="font-size:13px"></i>
+                  <span id="metricFichasSub">Almoço em andamento</span>
+                </div>
+              </div>
+              <div class="metric-card accent-top">
+                <div class="metric-icon icon-green"><i class="ti ti-coin"></i></div>
+                <div class="metric-value" id="metricReceita">R$ 0</div>
+                <div class="metric-label">Receita do dia</div>
+                <div class="metric-delta delta-muted">
+                  <i class="ti ti-clock" style="font-size:13px"></i>
+                  <span id="metricReceitaSub">Parcial</span>
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-icon icon-red"><i class="ti ti-alert-circle"></i></div>
+                <div class="metric-value" id="metricNegados">0</div>
+                <div class="metric-label">Tentativas negadas</div>
+                <div class="metric-delta delta-down" id="metricNegadosSub">Sem ficha válida</div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-icon icon-yellow"><i class="ti ti-users"></i></div>
+                <div class="metric-value" id="metricFichasAlmoco">0</div>
+                <div class="metric-label">Fichas — almoço hoje</div>
+                <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">Ontem (almoço)</div>
+                <div style="font-size:18px;font-weight:600;color:var(--text-secondary);line-height:1.2" id="metricFichasAlmocoOntem">0</div>
+                <div class="metric-delta delta-up" style="margin-top:4px" id="metricFichasAlmocoDelta">
+                  <i class="ti ti-trending-up" style="font-size:13px"></i>
+                  <span id="metricFichasAlmocoDeltaText">0 fichas</span>
+                </div>
+              </div>
+              <div class="metric-card">
+                <div class="metric-icon icon-blue"><i class="ti ti-chart-bar"></i></div>
+                <div class="metric-value" id="metricReceitaAlmoco">R$ 0</div>
+                <div class="metric-label">Receita — almoço hoje</div>
+                <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">Ontem (almoço)</div>
+                <div style="font-size:18px;font-weight:600;color:var(--text-secondary);line-height:1.2" id="metricReceitaAlmocoOntem">R$ 0</div>
+                <div class="metric-delta delta-up" style="margin-top:4px" id="metricReceitaAlmocoDelta">
+                  <i class="ti ti-trending-up" style="font-size:13px"></i>
+                  <span id="metricReceitaAlmocoDeltaText">R$ 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-label">Gráficos</div>
+            <div class="charts-grid">
+              <div class="chart-card">
+                <div class="chart-header">
+                  <div>
+                    <div class="chart-title">Refeições por dia</div>
+                    <div class="chart-subtitle">Período selecionado — Alunos e Externos</div>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-swatch" style="background:#c8960c"></div>Alunos</div>
+                    <div class="legend-item"><div class="legend-swatch" style="background:#444441"></div>Externos</div>
+                  </div>
+                </div>
+                <canvas id="barChart"></canvas>
+              </div>
+              <div class="chart-card">
+                <div class="chart-header">
+                  <div>
+                    <div class="chart-title">Almoço vs Janta</div>
+                    <div class="chart-subtitle">Período selecionado — total de pessoas</div>
+                  </div>
+                  <div class="chart-legend">
+                    <div class="legend-item"><div class="legend-swatch round" style="background:#c8960c"></div>Almoço</div>
+                    <div class="legend-item"><div class="legend-swatch round" style="background:#378add"></div>Janta</div>
+                  </div>
+                </div>
+                <canvas id="lineChart"></canvas>
+              </div>
+            </div>
+
+            <div class="section-label">Log de validações</div>
+            <div class="table-card">
+              <div class="table-header">
+                <div class="table-title">Registro de entradas</div>
+                <div class="table-controls">
+                  <div class="search-wrap">
+                    <i class="ti ti-search"></i>
+                    <input type="text" class="search-input" id="tableSearch" placeholder="Buscar usuário..." />
+                  </div>
+                  <select class="select-ctrl select-sm" id="tableFilter" onchange="filtrarTabela()">
+                    <option value="todos">Todos</option>
+                    <option value="ok">OK</option>
+                    <option value="negado">Negado</option>
+                    <option value="aluno">Aluno</option>
+                    <option value="externo">Externo</option>
+                  </select>
+                </div>
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:22%">Usuário</th>
+                    <th style="width:10%">Perfil</th>
+                    <th style="width:14%">Ficha</th>
+                    <th style="width:15%">Horário</th>
+                    <th style="width:13%">Modo compra</th>
+                    <th style="width:13%">Valor pago</th>
+                    <th style="width:10%">Acesso</th>
+                  </tr>
+                </thead>
+                <tbody id="validationBody"></tbody>
+              </table>
+              <div class="table-footer">
+                <span id="tableFooterInfo">Exibindo 0 entradas</span>
+                <span class="link-accent" onclick="navigateTo('caixa')">Ver fechamento de caixa →</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ════════ SECTION: VENDA PRESENCIAL ════════ -->
+          <div id="section-vendas" class="page-section" style="display:none">
+
+            <div class="section-label">Venda presencial de fichas</div>
+
+            <div class="section-card">
+              <div class="section-card-title">
+                <i class="ti ti-cash-register"></i> Guichê de Atendimento
+              </div>
+
+              <div id="vendaStep1">
+                <div class="form-label" style="margin-bottom:10px">Tipo de usuário</div>
+                <div class="venda-tipo-selector">
+                  <button class="tipo-btn active" id="tipoAluno" onclick="selecionarTipo('aluno')">
+                    <span class="tipo-btn-icon">🎓</span>
+                    <span class="tipo-btn-label">Aluno</span>
+                    <span class="tipo-btn-sub" id="precoAlunoLabel">R$ 3,50</span>
+                  </button>
+                  <button class="tipo-btn" id="tipoExterno" onclick="selecionarTipo('externo')">
+                    <span class="tipo-btn-icon">👤</span>
+                    <span class="tipo-btn-label">Externo</span>
+                    <span class="tipo-btn-sub" id="precoExternoLabel">R$ 13,00</span>
+                  </button>
+                </div>
+
+                <div id="vendaAlunoFields" class="form-group">
+                  <label class="form-label">RA do Aluno</label>
+                  <div class="input-group">
+                    <input type="text" class="form-input" id="vendaRA" placeholder="Ex: 20240881" />
+                    <button class="btn btn-outline" onclick="buscarAluno()">
+                      <i class="ti ti-search"></i> Buscar
+                    </button>
+                  </div>
+                  <div id="vendaAlunoInfo" style="margin-top:8px;font-size:13px;color:var(--accent);display:none"></div>
+                </div>
+
+                <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr">
+                  <div class="form-group">
+                    <label class="form-label">Quantidade de fichas</label>
+                    <input type="number" class="form-input" id="vendaQtd" value="1" min="1" max="20" onchange="calcularVenda()" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Refeição</label>
+                    <select class="form-input" id="vendaRefeicao">
+                      <option value="almoco">Almoço</option>
+                      <option value="janta">Janta</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Forma de pagamento</label>
+                    <select class="form-input" id="vendaPagamento">
+                      <option value="dinheiro">Dinheiro</option>
+                      <option value="pix">Pix</option>
+                      <option value="cartao">Cartão</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="venda-resumo">
+                  <div>
+                    <div class="venda-resumo-label">Total a pagar</div>
+                    <div class="venda-resumo-value" id="vendaTotal">R$ 3,50</div>
+                  </div>
+                  <button class="btn btn-primary" onclick="emitirFicha()" style="height:44px;padding:0 24px;font-size:14px">
+                    <i class="ti ti-receipt"></i> Emitir Ficha
+                  </button>
+                </div>
+              </div>
+
+              <div id="vendaStep2" style="display:none">
+                <div class="venda-success">
+                  <div class="venda-success-icon"><i class="ti ti-circle-check"></i></div>
+                  <div class="venda-success-text">Ficha emitida com sucesso!</div>
+                  <div class="venda-success-sub" id="vendaSuccessInfo">1 ficha · R$ 3,50</div>
+                </div>
+                <div class="venda-qr-area">
+                  <div class="venda-qr-box">
+                    <img id="vendaQRCode" src="" alt="QR Code" width="180" height="180" />
+                  </div>
+                  <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">
+                    Protocolo: <strong id="vendaProtocolo" style="color:var(--text-secondary);font-family:monospace">---</strong>
+                  </div>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+                  <button class="btn btn-primary" onclick="resetarVenda()">
+                    <i class="ti ti-plus"></i> Nova Venda
+                  </button>
+                  <button class="btn btn-outline" onclick="imprimirFicha()">
+                    <i class="ti ti-printer"></i> Imprimir
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <div class="section-card-title">
+                <i class="ti ti-history"></i> Últimas vendas do dia
+              </div>
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:15%">Protocolo</th>
+                    <th style="width:20%">Usuário</th>
+                    <th style="width:12%">Tipo</th>
+                    <th style="width:10%">Qtd</th>
+                    <th style="width:13%">Total</th>
+                    <th style="width:13%">Pagamento</th>
+                    <th style="width:12%">Horário</th>
+                  </tr>
+                </thead>
+                <tbody id="vendasTableBody"></tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- ════════ SECTION: CARDÁPIO ════════ -->
+          <div id="section-cardapio" class="page-section" style="display:none">
+
+            <div class="section-label">Gerenciamento de cardápio</div>
+
+            <div class="section-card">
+              <div class="cardapio-tabs">
+                <button class="cardapio-tab active" onclick="switchCardapioTab('diario', this)">Diário</button>
+                <button class="cardapio-tab" onclick="switchCardapioTab('mensal', this)">Mensal (Calendário)</button>
+              </div>
+
+              <!-- CARDÁPIO DIÁRIO -->
+              <div id="cardapio-diario" class="cardapio-content active">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Data</label>
+                    <input type="date" class="form-input" id="cardapioData" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Refeição</label>
+                    <select class="form-input" id="cardapioRefeicao">
+                      <option value="almoco">Almoço</option>
+                      <option value="janta">Janta</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Prato Principal</label>
+                  <input type="text" class="form-input" id="cardapioPrincipal" placeholder="Ex: Sobrecoxa Assada ao Molho de Laranja" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Opção Vegetariana</label>
+                  <input type="text" class="form-input" id="cardapioVeg" placeholder="Ex: Estrogonofe de Grão de Bico" />
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Acompanhamentos</label>
+                    <input type="text" class="form-input" id="cardapioAcc" placeholder="Arroz, Feijão, Farofa" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Salada / Sobremesa</label>
+                    <input type="text" class="form-input" id="cardapioSal" placeholder="Mix de Folhas • Maçã" />
+                  </div>
+                </div>
+                <div style="display:flex;gap:10px;margin-top:8px">
+                  <button class="btn btn-primary" onclick="salvarCardapioDiario()">
+                    <i class="ti ti-device-floppy"></i> Salvar Cardápio
+                  </button>
+                  <button class="btn btn-outline" onclick="limparCardapioForm()">
+                    <i class="ti ti-clear-all"></i> Limpar
+                  </button>
+                </div>
+                <div id="cardapioSaveMsg" style="margin-top:10px;font-size:13px;color:var(--success);display:none">
+                  <i class="ti ti-check"></i> Cardápio salvo com sucesso!
+                </div>
+              </div>
+
+              <!-- CARDÁPIO MENSAL -->
+              <div id="cardapio-mensal" class="cardapio-content">
+                <div class="cal-header">
+                  <button class="cal-nav" onclick="mudarMesCardapio(-1)">❮</button>
+                  <span class="cal-header-month" id="calMesLabel">Maio 2026</span>
+                  <button class="cal-nav" onclick="mudarMesCardapio(1)">❯</button>
+                </div>
+                <div class="cal-grid" id="calGrid"></div>
+
+                <div style="margin-top:16px;padding:16px;background:var(--bg-surface-2);border-radius:var(--radius-md);display:none" id="calDayEditor">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                    <div style="font-size:14px;font-weight:600;color:var(--accent)" id="calDayLabel">Editar — 1 de Maio</div>
+                    <button class="btn btn-sm btn-danger-outline" onclick="removerCardapioDia()">
+                      <i class="ti ti-trash"></i> Remover
+                    </button>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">Almoço - Principal</label>
+                      <input type="text" class="form-input" id="calAlmocoPrincipal" placeholder="Prato principal" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Almoço - Vegetariano</label>
+                      <input type="text" class="form-input" id="calAlmocoVeg" placeholder="Opção vegetariana" />
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label">Janta - Principal</label>
+                      <input type="text" class="form-input" id="calJantaPrincipal" placeholder="Prato principal" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Janta - Vegetariano</label>
+                      <input type="text" class="form-input" id="calJantaVeg" placeholder="Opção vegetariana" />
+                    </div>
+                  </div>
+                  <button class="btn btn-primary" onclick="salvarCardapioCalendario()">
+                    <i class="ti ti-device-floppy"></i> Salvar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ════════ SECTION: CONFIGURAÇÕES ════════ -->
+          <div id="section-config" class="page-section" style="display:none">
+
+            <div class="section-label">Configurações operacionais do RU</div>
+
+            <div class="config-card">
+              <div class="config-card-title">
+                <i class="ti ti-clock"></i> Horários de Funcionamento
+              </div>
+              <div class="config-grid">
+                <div class="form-group">
+                  <label class="form-label">Almoço - Início</label>
+                  <input type="time" class="form-input" id="configAlmocoInicio" value="11:00" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Almoço - Fim</label>
+                  <input type="time" class="form-input" id="configAlmocoFim" value="13:30" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Janta - Início</label>
+                  <input type="time" class="form-input" id="configJantaInicio" value="17:00" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Janta - Fim</label>
+                  <input type="time" class="form-input" id="configJantaFim" value="19:30" />
+                </div>
+              </div>
+            </div>
+
+            <div class="config-card">
+              <div class="config-card-title">
+                <i class="ti ti-coin"></i> Preços das Fichas
+              </div>
+              <div class="config-grid">
+                <div class="form-group">
+                  <label class="form-label">Aluno (subsidiado)</label>
+                  <div class="input-group">
+                    <span style="color:var(--text-muted);font-size:13px;padding:0 4px;display:flex;align-items:center">R$</span>
+                    <input type="number" class="form-input" id="configPrecoAluno" value="3.50" step="0.10" min="0" style="width:120px" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Externo (não subsidiado)</label>
+                  <div class="input-group">
+                    <span style="color:var(--text-muted);font-size:13px;padding:0 4px;display:flex;align-items:center">R$</span>
+                    <input type="number" class="form-input" id="configPrecoExterno" value="13.00" step="0.10" min="0" style="width:120px" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="config-card">
+              <div class="config-card-title">
+                <i class="ti ti-users"></i> Capacidade do RU
+              </div>
+              <div class="config-grid">
+                <div class="form-group">
+                  <label class="form-label">Limite de lotação (lugares)</label>
+                  <input type="number" class="form-input" id="configLimite" value="140" min="1" style="width:160px" />
+                </div>
+              </div>
+            </div>
+
+            <div class="config-card">
+              <div class="config-card-title">
+                <i class="ti ti-bell"></i> Notificações da Catraca
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Notificação sonora ao liberar</span>
+                <label class="toggle">
+                  <input type="checkbox" id="configSom" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Notificação visual de acesso negado</span>
+                <label class="toggle">
+                  <input type="checkbox" id="configNotifNegado" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Exibir pop-up na catraca</span>
+                <label class="toggle">
+                  <input type="checkbox" id="configPopUp" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="config-card">
+              <div class="config-card-title">
+                <i class="ti ti-refresh"></i> Backup
+              </div>
+              <div class="form-group">
+                <label class="form-label">Backup automático dos dados</label>
+                <select class="form-input" id="configBackup">
+                  <option value="diario">Diário</option>
+                  <option value="semanal" selected>Semanal</option>
+                  <option value="mensal">Mensal</option>
+                  <option value="desligado">Desligado</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-top:4px">
+              <button class="btn btn-primary" onclick="salvarConfig()">
+                <i class="ti ti-device-floppy"></i> Salvar Configurações
+              </button>
+              <button class="btn btn-outline" onclick="carregarConfig()">
+                <i class="ti ti-refresh"></i> Recarregar
+              </button>
+            </div>
+            <div id="configSaveMsg" style="margin-top:10px;font-size:13px;color:var(--success);display:none">
+              <i class="ti ti-check"></i> Configurações salvas com sucesso!
+            </div>
+
+          </div>
+
+          <!-- ════════ SECTION: PERFIL ════════ -->
+          <div id="section-perfil" class="page-section" style="display:none">
+
+            <div class="section-label">Meu Perfil</div>
+
+            <div class="section-card">
+              <div class="section-card-title">
+                <i class="ti ti-user"></i> Dados do Usuário
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nome completo</label>
+                <input type="text" class="form-input" id="perfilNome" placeholder="Seu nome" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">E-mail</label>
+                  <input type="email" class="form-input" id="perfilEmail" placeholder="email@utfpr.edu.br" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Telefone</label>
+                  <input type="text" class="form-input" id="perfilTelefone" placeholder="(42) 99999-0000" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Usuário</label>
+                <input type="text" class="form-input" id="perfilUsuario" placeholder="usuário" disabled style="opacity:0.6" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Perfil</label>
+                <input type="text" class="form-input" id="perfilTipo" disabled style="opacity:0.6" />
+              </div>
+              <div style="display:flex;gap:10px;align-items:center">
+                <button class="btn btn-primary" onclick="salvarPerfil()">
+                  <i class="ti ti-device-floppy"></i> Salvar
+                </button>
+                <div id="perfilSaveMsg" style="font-size:13px;color:var(--success);display:none;align-items:center;gap:4px">
+                  <i class="ti ti-check"></i> Perfil atualizado!
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <div class="section-card-title">
+                <i class="ti ti-lock"></i> Segurança
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nova senha</label>
+                <input type="password" class="form-input" id="perfilSenha" placeholder="Deixe em branco para manter" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirmar nova senha</label>
+                <input type="password" class="form-input" id="perfilSenhaConfirm" placeholder="Repita a nova senha" />
+              </div>
+              <button class="btn btn-outline" onclick="alterarSenha()">
+                <i class="ti ti-key"></i> Alterar Senha
+              </button>
+              <div id="senhaMsg" style="margin-top:8px;font-size:13px;display:none"></div>
+            </div>
+
+            <div class="section-card">
+              <div class="section-card-title">
+                <i class="ti ti-palette"></i> Aparência
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Tema escuro</span>
+                <label class="toggle">
+                  <input type="checkbox" id="themeToggle" onchange="toggleTema(this.checked)" checked />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div class="toggle-row">
+                <span class="toggle-label">Usar tema claro</span>
+                <label class="toggle">
+                  <input type="checkbox" id="themeToggleLight" onchange="toggleTemaLight(this.checked)" />
+                  <span class="toggle-track"></span>
+                </label>
+              </div>
+              <div style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+                <i class="ti ti-info-circle"></i> A alteração de tema é aplicada imediatamente.
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ════════ SECTION: FECHAMENTO DE CAIXA ════════ -->
+          <div id="section-caixa" class="page-section" style="display:none">
+
+            <div class="section-label">Fechamento de caixa</div>
+
+            <div class="section-card" id="caixaStatusCard">
+              <div class="section-card-title">
+                <i class="ti ti-report-money"></i> Caixa do Dia
+              </div>
+
+              <div class="caixa-status-grid">
+                <div class="caixa-stat caixa-aberto" id="caixaStatFichas">
+                  <div class="caixa-stat-value" id="caixaFichasUtilizadas">0</div>
+                  <div class="caixa-stat-label">Fichas utilizadas hoje</div>
+                </div>
+                <div class="caixa-stat caixa-aberto" id="caixaStatReceita">
+                  <div class="caixa-stat-value" id="caixaReceitaTotal">R$ 0,00</div>
+                  <div class="caixa-stat-label">Receita total do dia</div>
+                </div>
+                <div class="caixa-stat caixa-aberto" id="caixaStatStatus">
+                  <div class="caixa-stat-value" style="font-size:18px" id="caixaStatus">Aberto</div>
+                  <div class="caixa-stat-label">Status do caixa</div>
+                </div>
+              </div>
+
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button class="btn btn-primary" id="btnFecharCaixa" onclick="fecharCaixa()">
+                  <i class="ti ti-lock"></i> Fechar Caixa do Dia
+                </button>
+                <span style="font-size:12px;color:var(--text-muted)" id="caixaUltimoFechamento"></span>
+              </div>
+            </div>
+
+            <div class="section-label">Histórico de Fechamentos</div>
+            <div class="section-card">
+              <div id="fechamentosList">
+                <div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">
+                  Nenhum fechamento registrado ainda.
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ NOTIFICAÇÃO CATRACA ═══ -->
+    <div class="catraca-notify" id="catracaNotify">
+      <div class="notify-header">
+        <span class="notify-dot"></span>
+        <span class="notify-tag">Aguardando liberação</span>
+      </div>
+      <div class="notify-name">Lucas A. Ferreira</div>
+      <div class="notify-ra">RA 20240932</div>
+      <div class="notify-actions">
+        <button class="btn btn-accept" onclick="resolveNotify('aceito')">
+          <i class="ti ti-check"></i> Liberar
+        </button>
+        <button class="btn btn-reject" onclick="resolveNotify('recusado')">
+          <i class="ti ti-x"></i> Recusar
+        </button>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ═══════════════════════════════════════════════════════
+           DATA LAYER — localStorage com fallback mockado
+           ═══════════════════════════════════════════════════════ */
+
+        const DATA = {
+          _get(key, fallback) {
+            try {
+              const raw = localStorage.getItem('ru_' + key);
+              if (raw) return JSON.parse(raw);
+            } catch(e) {}
+            return fallback;
+          },
+          _set(key, val) {
+            localStorage.setItem('ru_' + key, JSON.stringify(val));
+          },
+
+          CONFIG: {
+            get() { return DATA._get('config', {
+              horarios: { almoco: { inicio: '11:00', fim: '13:30' }, janta: { inicio: '17:00', fim: '19:30' } },
+              precos: { aluno: 3.50, externo: 13.00 },
+              limiteLotacao: 140,
+              notificacoes: { som: true, negado: true, popup: true },
+              backup: 'semanal'
+            }); },
+            set(val) { DATA._set('config', val); }
+          },
+
+          CARDAPIO: {
+            get() { return DATA._get('cardapio', {}); },
+            set(val) { DATA._set('cardapio', val); }
+          },
+
+          VENDAS: {
+            get() { return DATA._get('vendas', []); },
+            set(val) { DATA._set('vendas', val); }
+          },
+
+          FECHAMENTOS: {
+            get() { return DATA._get('fechamentos', []); },
+            set(val) { DATA._set('fechamentos', val); }
+          },
+
+          VALIDACOES: {
+            get() { return DATA._get('validacoes', gerarValidacoesMock()); },
+            set(val) { DATA._set('validacoes', val); }
+          },
+
+          SESSION: {
+            get() { return sessionStorage.getItem('ru_admin') === 'true'; },
+            set(val) { sessionStorage.setItem('ru_admin', val ? 'true' : 'false'); }
+          },
+
+          USER: {
+            get() {
+              try { return JSON.parse(sessionStorage.getItem('ru_user')); }
+              catch(e) { return null; }
+            },
+            set(val) { sessionStorage.setItem('ru_user', JSON.stringify(val)); },
+            clear() { sessionStorage.removeItem('ru_user'); }
+          }
+        };
+
+        function gerarValidacoesMock() {
+          if (typeof DB !== 'undefined' && DB.gerarValidacoes) {
+            try { return DB.gerarValidacoes(); } catch(e) {}
+          }
+
+          const nomes = [
+            { nome: 'João M. Silva', ra: '20240881', perfil: 'Aluno' },
+            { nome: 'Ana Paula R.', ra: 'EXT-0342', perfil: 'Externo' },
+            { nome: 'Carlos F. D.', ra: '20241023', perfil: 'Aluno' },
+            { nome: 'Marina T. C.', ra: '20240879', perfil: 'Aluno' },
+            { nome: 'Pedro H. Luz', ra: '20240878', perfil: 'Aluno' },
+          ];
+          const modos = ['App', 'Presencial', 'App', 'Presencial', 'App'];
+          const acessos = ['OK', 'OK', 'Negado', 'OK', 'OK'];
+          const precos = [3.50, 13.00, 3.50, 3.50, 3.50];
+          const horarios = ['11:58', '11:55', '11:52', '11:49', '11:45'];
+          const fichas = ['#2024-0881', '#EXT-0342', '—', '#2024-0879', '#2024-0878'];
+
+          return nomes.map((n, i) => ({
+            nome: n.nome,
+            ra: n.ra,
+            perfil: n.perfil,
+            ficha: fichas[i],
+            horario: horarios[i] + ' – 29/05',
+            modo: modos[i],
+            valor: precos[i],
+            acesso: acessos[i]
+          }));
+        }
+
+        function dadosIniciais() {
+          if (!localStorage.getItem('ru_validacoes')) {
+            DATA.VALIDACOES.set(gerarValidacoesMock());
+          }
+          if (!localStorage.getItem('ru_config')) {
+            DATA.CONFIG.set(DATA.CONFIG.get());
+          }
+          if (!localStorage.getItem('ru_vendas')) {
+            DATA.VENDAS.set([]);
+          }
+          if (!localStorage.getItem('ru_cardapio')) {
+            const cardapioInicial = {};
+            if (typeof DB !== 'undefined' && DB.cardapio) {
+              Object.assign(cardapioInicial, DB.cardapio);
+            } else {
+              const hoje = new Date();
+              const dataStr = hoje.toISOString().slice(0,10);
+              cardapioInicial[dataStr] = {
+                almoco: {
+                  principal: 'Sobrecoxa Assada ao Molho de Laranja',
+                  veg: 'Estrogonofe de Grão de Bico',
+                  acc: 'Arroz Branco / Integral, Feijão Carioca, Farofa',
+                  sal: 'Mix de Folhas Verdes • Maçã'
+                },
+                janta: {
+                  principal: 'Estrogonofe de Grão de Bico',
+                  veg: 'Sobrecoxa Assada ao Molho de Laranja',
+                  acc: 'Arroz, Feijão Preto, Macarrão',
+                  sal: 'Mix de Repolho • Laranja'
+                }
+              };
+            }
+            DATA.CARDAPIO.set(cardapioInicial);
+          }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           LOGIN
+           ═══════════════════════════════════════════════════════ */
+
+        const USUARIOS = [
+          { usuario: 'admin', senha: 'admin123', nome: 'Administrador', perfil: 'admin' },
+          { usuario: 'funcionario', senha: 'func123', nome: 'Funcionário', perfil: 'funcionario' }
+        ];
+
+        const PERFIL_ACESSO = {
+          admin: ['dashboard', 'vendas', 'cardapio', 'config', 'caixa', 'perfil'],
+          funcionario: ['vendas', 'dashboard', 'config', 'perfil']
+        };
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const user = document.getElementById('loginUser').value.trim();
+          const pass = document.getElementById('loginPass').value.trim();
+          const errEl = document.getElementById('loginError');
+
+          const encontrado = USUARIOS.find(u => u.usuario === user && u.senha === pass);
+          if (encontrado) {
+            DATA.USER.set({ nome: encontrado.nome, perfil: encontrado.perfil });
+            DATA.SESSION.set(true);
+            errEl.classList.remove('show');
+            entrar();
+          } else {
+            document.getElementById('loginErrorText').textContent =
+              user && pass ? 'Usuário ou senha inválidos' : 'Preencha todos os campos';
+            errEl.classList.add('show');
+          }
+        });
+
+        function getUserPerfil() {
+          const u = DATA.USER.get();
+          return u ? u.perfil : null;
+        }
+
+        function getUserNome() {
+          const u = DATA.USER.get();
+          return u ? u.nome : '';
+        }
+
+        function entrar() {
+          document.getElementById('loginOverlay').classList.add('hidden');
+          document.getElementById('appContainer').classList.add('logged-in');
+          dadosIniciais();
+          (function preencherFiltroData() {
+            const hoje = new Date();
+            const seg = new Date(hoje);
+            seg.setDate(seg.getDate() - seg.getDay() + 1);
+            document.getElementById('filterDataInicio').value = seg.toISOString().slice(0, 10);
+            document.getElementById('filterDataFim').value = hoje.toISOString().slice(0, 10);
+          })();
+          carregarConfigAtual();
+          renderSidebar();
+          atualizarUserBadge();
+          const perfil = getUserPerfil();
+          if (perfil === 'funcionario') {
+            navigateTo('dashboard');
+          } else {
+            atualizarDashboard();
+            renderVendasTable();
+            renderFechamentos();
+            renderCardapioCalendario();
+          }
+        }
+
+        window.logout = function() {
+          DATA.SESSION.set(false);
+          DATA.USER.clear();
+          document.getElementById('loginOverlay').classList.remove('hidden');
+          document.getElementById('appContainer').classList.remove('logged-in');
+          document.getElementById('loginUser').value = '';
+          document.getElementById('loginPass').value = '';
+        };
+
+        // Verificar sessão ao carregar
+        if (DATA.SESSION.get()) {
+          const u = DATA.USER.get();
+          if (u && u.perfil && PERFIL_ACESSO[u.perfil]) {
+            entrar();
+          } else {
+            DATA.SESSION.set(false);
+            DATA.USER.clear();
+          }
+        }
+
+        function renderSidebar() {
+          const perfil = getUserPerfil();
+          document.querySelectorAll('.sidebar-nav-item').forEach(el => {
+            const section = el.getAttribute('data-section');
+            if (!section) return;
+            const acessos = PERFIL_ACESSO[perfil] || [];
+            el.style.display = acessos.includes(section) ? 'flex' : 'none';
+          });
+        }
+
+        function atualizarUserBadge() {
+          const user = DATA.USER.get();
+          const perfil = getUserPerfil();
+          const badge = document.getElementById('userBadge');
+          if (badge) {
+            const perfilSalvo = DATA._get(PERFIL_DATA_KEY, {});
+            const nome = perfilSalvo.nome || user.nome || '';
+            const label = perfil === 'admin' ? 'Admin' : 'Funcionário';
+            badge.innerHTML = '<i class="ti ti-user-circle"></i> ' + nome + ' <span class="sidebar-user-role">(' + label + ')</span>';
+          }
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           NAVEGAÇÃO
+           ═══════════════════════════════════════════════════════ */
+
+        const PAGE_TITLES = {
+          dashboard: { title: 'Dashboard', sub: 'Visão geral do Restaurante Universitário' },
+          vendas: { title: 'Venda Presencial', sub: 'Guichê de atendimento — emissão de fichas' },
+          cardapio: { title: 'Cardápio', sub: 'Gerenciamento de cardápio diário e mensal' },
+          config: { title: 'Configurações', sub: 'Horários, preços e capacidade do RU' },
+          caixa: { title: 'Fechamento de Caixa', sub: 'Consolidado diário de vendas' },
+          perfil: { title: 'Meu Perfil', sub: 'Edite suas informações e preferências' }
+        };
+
+        window.navigateTo = function(section) {
+          const perfil = getUserPerfil();
+          const acessos = PERFIL_ACESSO[perfil] || [];
+          if (!acessos.includes(section)) {
+            if (perfil === 'funcionario') {
+              section = 'vendas';
+            } else {
+              section = 'dashboard';
+            }
+          }
+
+          document.querySelectorAll('.page-section').forEach(el => el.style.display = 'none');
+          document.getElementById('section-' + section).style.display = 'block';
+
+          document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+          const btn = document.querySelector('.sidebar-nav-item[data-section="' + section + '"]');
+          if (btn) btn.classList.add('active');
+
+          const info = PAGE_TITLES[section] || { title: 'Dashboard', sub: '' };
+          document.getElementById('pageTitle').textContent = info.title;
+          document.getElementById('pageSubtitle').textContent = info.sub;
+
+          const actions = document.getElementById('topbarActions');
+          actions.style.display = (section === 'dashboard' && perfil === 'admin') ? 'flex' : 'none';
+
+          if (section === 'dashboard') atualizarDashboard();
+          if (section === 'vendas') renderVendasTable();
+          if (section === 'cardapio') renderCardapioCalendario();
+          if (section === 'config') carregarConfig();
+          if (section === 'caixa') {
+            carregarDadosCaixa();
+            renderFechamentos();
+          }
+          if (section === 'perfil') {
+            carregarPerfil();
+          }
+        };
+
+        // Expor funções globais
+        window.dashboardPeriod = 'hoje';
+
+        function getDataRange() {
+          const dataInicio = document.getElementById('filterDataInicio').value;
+          const dataFim = document.getElementById('filterDataFim').value;
+
+          if (dataInicio && dataFim) {
+            return { inicio: dataInicio, fim: dataFim, label: 'custom' };
+          }
+
+          const hoje = new Date();
+          const hojeStr = hoje.toISOString().slice(0, 10);
+
+          switch (dashboardPeriod) {
+            case 'hoje':
+              return { inicio: hojeStr, fim: hojeStr, label: 'hoje' };
+            case 'semana': {
+              const seg = new Date(hoje);
+              seg.setDate(seg.getDate() - seg.getDay() + 1);
+              return { inicio: seg.toISOString().slice(0, 10), fim: hojeStr, label: 'semana' };
+            }
+            case 'mes': {
+              const mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+              return { inicio: mes.toISOString().slice(0, 10), fim: hojeStr, label: 'mes' };
+            }
+            case '30dias': {
+              const trinta = new Date(hoje);
+              trinta.setDate(trinta.getDate() - 30);
+              return { inicio: trinta.toISOString().slice(0, 10), fim: hojeStr, label: '30dias' };
+            }
+            default:
+              return { inicio: hojeStr, fim: hojeStr, label: 'hoje' };
+          }
+        }
+
+        window.aplicarFiltroData = function() {
+          const di = document.getElementById('filterDataInicio').value;
+          const df = document.getElementById('filterDataFim').value;
+          if (di && df && di > df) {
+            document.getElementById('filterDataFim').value = di;
+          }
+          if (di || df) {
+            document.getElementById('periodSelect').value = '';
+          }
+          atualizarDashboard();
+        };
+
+        /* ═══════════════════════════════════════════════════════
+           DASHBOARD
+           ═══════════════════════════════════════════════════════ */
+
+        let barChart = null;
+        let lineChart = null;
+
+        function getDadosGraficos() {
+          const range = getDataRange();
+          const validacoes = DATA.VALIDACOES.get();
+          const fichasOk = validacoes.filter(v => v.acesso === 'OK');
+          const fichasNegadas = validacoes.filter(v => v.acesso === 'Negado');
+          const receitaTotal = fichasOk.reduce((s, v) => s + (typeof v.valor === 'number' ? v.valor : 0), 0);
+
+          const datasNoRange = [];
+          const d = new Date(range.inicio + 'T12:00:00');
+          const fim = new Date(range.fim + 'T12:00:00');
+          while (d <= fim) {
+            datasNoRange.push(d.toISOString().slice(0, 10));
+            d.setDate(d.getDate() + 1);
+          }
+
+          const fichasNoRange = fichasOk.filter(v => {
+            const dataMatch = v.horario ? datasNoRange.some(ds => v.horario.includes(ds.slice(5))) : false;
+            return dataMatch || (v.data && datasNoRange.includes(v.data));
+          });
+          const negadosNoRange = fichasNegadas.filter(v => {
+            const dataMatch = v.horario ? datasNoRange.some(ds => v.horario.includes(ds.slice(5))) : false;
+            return dataMatch || (v.data && datasNoRange.includes(v.data));
+          });
+
+          const resumoSemana = typeof DB !== 'undefined' ? DB.getResumoSemana() : [];
+          const semanaLabels = [];
+          const semanaAlunos = [];
+          const semanaExternos = [];
+          const semanaAlmoco = [];
+          const semanaJanta = [];
+
+          const diaSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+          datasNoRange.forEach(diaStr => {
+            const dt = new Date(diaStr + 'T12:00:00');
+            const resumo = resumoSemana.find(r => r.data === diaStr);
+            if (resumo) {
+              semanaLabels.push(diaSemana[dt.getDay()]);
+              semanaAlunos.push(resumo.alunos);
+              semanaExternos.push(resumo.externos);
+              semanaAlmoco.push(resumo.fichasAlmoco);
+              semanaJanta.push(resumo.fichasJanta);
+            } else {
+              const doDia = fichasNoRange.filter(v => v.horario && v.horario.includes(diaStr.slice(5)));
+              semanaLabels.push(diaSemana[dt.getDay()]);
+              semanaAlunos.push(doDia.filter(v => v.perfil === 'Aluno').length);
+              semanaExternos.push(doDia.filter(v => v.perfil === 'Externo').length);
+              semanaAlmoco.push(doDia.length);
+              semanaJanta.push(0);
+            }
+          });
+
+          const fichasPeriodo = fichasNoRange.length;
+          const receitaPeriodo = fichasNoRange.reduce((s, v) => s + (typeof v.valor === 'number' ? v.valor : 0), 0);
+          const alunosPeriodo = fichasNoRange.filter(v => v.perfil === 'Aluno').length;
+          const externosPeriodo = fichasNoRange.filter(v => v.perfil === 'Externo').length;
+
+          return {
+            fichasHoje: fichasPeriodo,
+            negadosHoje: negadosNoRange.length,
+            receitaHoje: receitaPeriodo,
+            alunosHoje: alunosPeriodo,
+            externosHoje: externosPeriodo,
+            fichasAlmocoHoje: Math.round(fichasPeriodo * 0.75),
+            fichasAlmocoOntem: 0,
+            receitaAlmocoHoje: receitaPeriodo * 0.75,
+            receitaAlmocoOntem: 0,
+            semanaAlunos,
+            semanaExternos,
+            semanaAlmoco,
+            semanaJanta,
+            semanaLabels
+          };
+        }
+
+        window.atualizarDashboard = function() {
+          const d = getDadosGraficos();
+          const config = DATA.CONFIG.get();
+
+          document.getElementById('metricFichas').textContent = d.fichasHoje || 0;
+          document.getElementById('metricReceita').textContent = 'R$ ' + (d.receitaHoje || 0).toFixed(2).replace('.', ',');
+          document.getElementById('metricNegados').textContent = d.negadosHoje || 0;
+          document.getElementById('metricFichasAlmoco').textContent = d.fichasAlmocoHoje || 0;
+          document.getElementById('metricFichasAlmocoOntem').textContent = d.fichasAlmocoOntem || 0;
+          document.getElementById('metricReceitaAlmoco').textContent = 'R$ ' + (d.receitaAlmocoHoje || 0).toFixed(2).replace('.', ',');
+          document.getElementById('metricReceitaAlmocoOntem').textContent = 'R$ ' + (d.receitaAlmocoOntem || 0).toFixed(2).replace('.', ',');
+
+          const diffFichas = (d.fichasAlmocoHoje || 0) - (d.fichasAlmocoOntem || 0);
+          const pctFichas = d.fichasAlmocoOntem > 0 ? Math.round(diffFichas / d.fichasAlmocoOntem * 100) : 0;
+          document.getElementById('metricFichasAlmocoDeltaText').textContent =
+            (diffFichas >= 0 ? '+' : '') + diffFichas + ' fichas (' + (diffFichas >= 0 ? '+' : '') + pctFichas + '%)';
+          document.getElementById('metricFichasAlmocoDelta').className =
+            'metric-delta ' + (diffFichas >= 0 ? 'delta-up' : 'delta-down');
+
+          const diffReceita = (d.receitaAlmocoHoje || 0) - (d.receitaAlmocoOntem || 0);
+          document.getElementById('metricReceitaAlmocoDeltaText').textContent =
+            'R$ ' + (diffReceita >= 0 ? '+' : '') + (diffReceita || 0).toFixed(2).replace('.', ',');
+          document.getElementById('metricReceitaAlmocoDelta').className =
+            'metric-delta ' + (diffReceita >= 0 ? 'delta-up' : 'delta-down');
+
+          // Atualizar gráficos
+          const qtd = d.fichasHoje > 20 ? 7 : 5;
+          const labels = d.semanaLabels.slice(0, qtd);
+
+          if (barChart) { barChart.destroy(); barChart = null; }
+          if (lineChart) { lineChart.destroy(); lineChart = null; }
+
+          (function initCharts() {
+            if (typeof Chart === 'undefined') return;
+            const gridColor = 'rgba(255,255,255,0.05)';
+            const tickColor = '#666666';
+            const tooltipBg = '#222222';
+
+            const baseTooltip = {
+              backgroundColor: tooltipBg,
+              titleColor: '#F5F5F5',
+              bodyColor: '#A0A0A0',
+              borderColor: 'rgba(255,255,255,0.1)',
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8,
+              boxPadding: 4
+            };
+
+            try {
+              barChart = new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                  labels: labels,
+                  datasets: [
+                    { label: 'Alunos', data: d.semanaAlunos.slice(0, qtd), backgroundColor: '#C8960C', borderRadius: 4, borderSkipped: false },
+                    { label: 'Externos', data: d.semanaExternos.slice(0, qtd), backgroundColor: '#444441', borderRadius: 4, borderSkipped: false }
+                  ]
+                },
+                options: {
+                  responsive: true, maintainAspectRatio: true,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: { ...baseTooltip, callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + ctx.parsed.y + ' refeições' } }
+                  },
+                  scales: {
+                    x: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor, font: { family: 'Inter', size: 11 } } },
+                    y: { grid: { color: gridColor }, border: { display: false, dash: [4,4] }, ticks: { color: tickColor, font: { family: 'Inter', size: 11 }, maxTicksLimit: 5 } }
+                  }
+                }
+              });
+            } catch (e) { console.warn('barChart init failed', e); }
+
+            try {
+              const jantaData = d.semanaJanta.slice(0, qtd).map(v => v === 0 ? null : v);
+              lineChart = new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                  labels: labels,
+                  datasets: [
+                    { label: 'Almoço', data: d.semanaAlmoco.slice(0, qtd), borderColor: '#C8960C', backgroundColor: 'rgba(200,150,12,0.1)', pointBackgroundColor: '#C8960C', pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, tension: 0.35, fill: true },
+                    { label: 'Janta', data: jantaData, borderColor: '#378ADD', backgroundColor: 'rgba(55,138,221,0.08)', pointBackgroundColor: '#378ADD', pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, tension: 0.35, fill: true }
+                  ]
+                },
+                options: {
+                  responsive: true, maintainAspectRatio: true,
+                  plugins: {
+                    legend: { display: false },
+                    tooltip: { ...baseTooltip, callbacks: { label: ctx => '  ' + ctx.dataset.label + ': ' + (ctx.parsed.y || 0) + ' pessoas' } }
+                  },
+                    scales: {
+                      x: { grid: { display: false }, border: { display: false }, ticks: { color: tickColor, font: { family: 'Inter', size: 11 } } },
+                      y: { grid: { color: gridColor }, border: { display: false, dash: [4,4] }, ticks: { color: tickColor, font: { family: 'Inter', size: 11 }, maxTicksLimit: 5 } }
+                    }
+                  }
+                });
+            } catch (e) { console.warn('lineChart init failed', e); }
+          })();
+
+          renderTabelaValidacoes();
+        };
+
+        /* ═══ TABLE ═══ */
+        function renderTabelaValidacoes() {
+          const validacoes = DATA.VALIDACOES.get();
+          const tbody = document.getElementById('validationBody');
+          const searchVal = (document.getElementById('tableSearch').value || '').toLowerCase();
+          const filterVal = document.getElementById('tableFilter').value;
+
+          const filtered = validacoes.filter(v => {
+            if (filterVal !== 'todos') {
+              if (filterVal === 'ok' && v.acesso !== 'OK') return false;
+              if (filterVal === 'negado' && v.acesso !== 'Negado') return false;
+              if (filterVal === 'aluno' && v.perfil !== 'Aluno') return false;
+              if (filterVal === 'externo' && v.perfil !== 'Externo') return false;
+            }
+            if (searchVal) {
+              const text = (v.nome + ' ' + v.ra + ' ' + v.ficha).toLowerCase();
+              if (!text.includes(searchVal)) return false;
+            }
+            return true;
+          });
+
+          tbody.innerHTML = filtered.map(v => {
+            const badgeCls = v.acesso === 'OK' ? 'badge-green' : 'badge-red';
+            const perfilCls = v.perfil === 'Aluno' ? 'badge-green' : 'badge-yellow';
+            const isAluno = v.perfil === 'Aluno';
+
+            return '<tr>' +
+              '<td><div style="font-weight:500">' + v.nome + '</div>' +
+              '<div style="font-size:11px;color:var(--text-muted);font-family:SF Mono,Fira Code,monospace">' +
+              (isAluno ? 'RA ' + v.ra : v.ra) + '</div></td>' +
+              '<td><span class="badge ' + perfilCls + '">' + v.perfil + '</span></td>' +
+              '<td class="' + (v.ficha === '—' ? 'muted' : 'mono') + '">' + v.ficha + '</td>' +
+              '<td class="small">' + v.horario + '</td>' +
+              '<td>' + (v.modo || '—') + '</td>' +
+              '<td class="small">' + (v.valor != null ? 'R$ ' + v.valor.toFixed(2).replace('.', ',') : '—') + '</td>' +
+              '<td><span class="badge ' + badgeCls + '">' + v.acesso + '</span></td>' +
+              '</tr>';
+          }).join('');
+
+          document.getElementById('tableFooterInfo').textContent =
+            'Exibindo ' + filtered.length + ' de ' + validacoes.length + ' entradas';
+
+          if (filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted)">Nenhum registro encontrado</td></tr>';
+          }
+        }
+
+        document.getElementById('tableSearch').addEventListener('input', renderTabelaValidacoes);
+        window.filtrarTabela = renderTabelaValidacoes;
+
+        window.exportarRelatorio = function() {
+          const data = getDadosGraficos();
+          const linhas = [];
+          linhas.push('=== RELATÓRIO DO DASHBOARD RU ===');
+          linhas.push('Data: ' + new Date().toLocaleDateString('pt-BR'));
+          linhas.push('Fichas usadas: ' + (data.fichasHoje || 0));
+          linhas.push('Receita: R$ ' + (data.receitaHoje || 0).toFixed(2));
+          linhas.push('Negados: ' + (data.negadosHoje || 0));
+          linhas.push('------------------------------------');
+
+          const csv = linhas.join('\n');
+          const blob = new Blob([csv], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'relatorio-ru-' + new Date().toISOString().slice(0,10) + '.txt';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        };
+
+        window.resolveNotify = function(action) {
+          const el = document.getElementById('catracaNotify');
+          el.style.transition = 'opacity 0.2s, transform 0.2s';
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(12px)';
+          setTimeout(function () { el.remove(); }, 220);
+
+          // Registrar no log
+          const validacoes = DATA.VALIDACOES.get();
+          if (action === 'aceito') {
+            validacoes.push({
+              nome: 'Lucas A. Ferreira',
+              ra: '20240932',
+              perfil: 'Aluno',
+              ficha: '#2024-0932',
+              horario: new Date().toLocaleTimeString('pt-BR') + ' – ' + new Date().toLocaleDateString('pt-BR').slice(0,5),
+              modo: 'Manual',
+              valor: 3.50,
+              acesso: 'OK'
+            });
+          } else {
+            validacoes.push({
+              nome: 'Lucas A. Ferreira',
+              ra: '20240932',
+              perfil: 'Aluno',
+              ficha: '—',
+              horario: new Date().toLocaleTimeString('pt-BR') + ' – ' + new Date().toLocaleDateString('pt-BR').slice(0,5),
+              modo: 'Manual',
+              valor: 0,
+              acesso: 'Negado'
+            });
+          }
+          DATA.VALIDACOES.set(validacoes);
+          renderTabelaValidacoes();
+        };
+
+        /* ═══════════════════════════════════════════════════════
+           VENDA PRESENCIAL (RF14)
+           ═══════════════════════════════════════════════════════ */
+
+        let vendaTipo = 'aluno';
+
+        window.selecionarTipo = function(tipo) {
+          vendaTipo = tipo;
+          document.getElementById('tipoAluno').classList.toggle('active', tipo === 'aluno');
+          document.getElementById('tipoExterno').classList.toggle('active', tipo === 'externo');
+          document.getElementById('vendaAlunoFields').style.display = tipo === 'aluno' ? 'block' : 'none';
+          document.getElementById('vendaAlunoInfo').style.display = 'none';
+          calcularVenda();
+        };
+
+        window.buscarAluno = function() {
+          const ra = document.getElementById('vendaRA').value.trim();
+          if (!ra || ra.length < 5) {
+            document.getElementById('vendaAlunoInfo').style.display = 'block';
+            document.getElementById('vendaAlunoInfo').style.color = 'var(--danger)';
+            document.getElementById('vendaAlunoInfo').textContent = 'RA inválido. Digite um RA com pelo menos 5 dígitos.';
+            return;
+          }
+          // Mock: simula busca de aluno
+          const nomesMock = ['João M. Silva', 'Ana Paula R.', 'Carlos F. D.', 'Marina T. C.', 'Pedro H. Luz'];
+          const nome = nomesMock[parseInt(ra.slice(-1)) % nomesMock.length];
+          const el = document.getElementById('vendaAlunoInfo');
+          el.style.display = 'block';
+          el.style.color = 'var(--accent)';
+          el.innerHTML = '<i class="ti ti-user-check"></i> ' + nome + ' — <span style="color:var(--text-muted)">RA ' + ra + '</span>';
+        };
+
+        window.calcularVenda = function() {
+          const config = DATA.CONFIG.get();
+          const qtd = parseInt(document.getElementById('vendaQtd').value) || 1;
+          const preco = vendaTipo === 'aluno' ? config.precos.aluno : config.precos.externo;
+          const total = qtd * preco;
+          document.getElementById('vendaTotal').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+          document.getElementById('precoAlunoLabel').textContent = 'R$ ' + config.precos.aluno.toFixed(2).replace('.', ',');
+          document.getElementById('precoExternoLabel').textContent = 'R$ ' + config.precos.externo.toFixed(2).replace('.', ',');
+        };
+
+        window.emitirFicha = function() {
+          const config = DATA.CONFIG.get();
+          const qtd = parseInt(document.getElementById('vendaQtd').value) || 1;
+          const refeicao = document.getElementById('vendaRefeicao').value;
+          const pagamento = document.getElementById('vendaPagamento').value;
+          const preco = vendaTipo === 'aluno' ? config.precos.aluno : config.precos.externo;
+          const total = qtd * preco;
+          const protocolo = 'P' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+          const ra = document.getElementById('vendaRA').value.trim() || '—';
+
+          // Salvar venda
+          const vendas = DATA.VENDAS.get();
+          vendas.push({
+            protocolo,
+            tipo: vendaTipo === 'aluno' ? 'Aluno' : 'Externo',
+            ra: ra,
+            nome: document.getElementById('vendaAlunoInfo').style.display !== 'none' && document.getElementById('vendaAlunoInfo').textContent ?
+              document.getElementById('vendaAlunoInfo').textContent.replace(/<[^>]*>/g, '').split('—')[0].trim() : (vendaTipo === 'aluno' ? 'Aluno RA ' + ra : 'Visitante'),
+            qtd,
+            total,
+            pagamento: { dinheiro: 'Dinheiro', pix: 'Pix', cartao: 'Cartão' }[pagamento],
+            refeicao: { almoco: 'Almoço', janta: 'Janta' }[refeicao],
+            data: new Date().toISOString().slice(0,10),
+            horario: new Date().toLocaleTimeString('pt-BR')
+          });
+          DATA.VENDAS.set(vendas);
+
+          // Registrar como validação no dashboard
+          const validacoes = DATA.VALIDACOES.get();
+          const nomeAluno = document.getElementById('vendaAlunoInfo').style.display !== 'none' && document.getElementById('vendaAlunoInfo').textContent ?
+            document.getElementById('vendaAlunoInfo').textContent.replace(/<[^>]*>/g, '').split('—')[0].trim() : '';
+          const agora = new Date();
+          const hojeStr = agora.toISOString().slice(0,10);
+          for (let i = 0; i < qtd; i++) {
+            validacoes.push({
+              nome: vendaTipo === 'aluno' ? (nomeAluno || 'Aluno RA ' + ra) : 'Visitante',
+              ra: ra,
+              perfil: vendaTipo === 'aluno' ? 'Aluno' : 'Externo',
+              ficha: '#' + protocolo.slice(0, 8) + '-' + (i + 1),
+              horario: agora.toLocaleTimeString('pt-BR') + ' – ' + agora.toLocaleDateString('pt-BR'),
+              modo: 'Presencial',
+              valor: preco,
+              acesso: 'OK',
+              data: hojeStr,
+              turno: { almoco: 'Almoço', janta: 'Janta' }[refeicao] || ''
+            });
+          }
+          DATA.VALIDACOES.set(validacoes);
+
+          // Exibir resultado
+          document.getElementById('vendaStep1').style.display = 'none';
+          document.getElementById('vendaStep2').style.display = 'block';
+          document.getElementById('vendaSuccessInfo').textContent = qtd + ' ficha' + (qtd > 1 ? 's' : '') + ' · R$ ' + total.toFixed(2).replace('.', ',');
+          document.getElementById('vendaProtocolo').textContent = protocolo;
+          document.getElementById('vendaQRCode').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=RU-' + protocolo;
+
+          renderVendasTable();
+          atualizarDashboard();
+          document.getElementById('vendaQtd').value = 1;
+        };
+
+        window.resetarVenda = function() {
+          document.getElementById('vendaStep1').style.display = 'block';
+          document.getElementById('vendaStep2').style.display = 'none';
+          document.getElementById('vendaAlunoInfo').style.display = 'none';
+          document.getElementById('vendaRA').value = '';
+          calcularVenda();
+        };
+
+        window.imprimirFicha = function() {
+          window.print();
+        };
+
+        function renderVendasTable() {
+          const vendas = DATA.VENDAS.get();
+          const hoje = new Date().toISOString().slice(0,10);
+          const vendasHoje = vendas.filter(v => v.data === hoje);
+          const tbody = document.getElementById('vendasTableBody');
+
+          if (vendasHoje.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted)">Nenhuma venda hoje</td></tr>';
+            return;
+          }
+
+          tbody.innerHTML = vendasHoje.slice().reverse().map(v =>
+            '<tr>' +
+            '<td class="mono">' + v.protocolo.slice(0, 10) + '…</td>' +
+            '<td>' + v.nome + '<div style="font-size:11px;color:var(--text-muted)">' + (v.ra !== '—' ? 'RA ' + v.ra : '') + '</div></td>' +
+            '<td><span class="badge ' + (v.tipo === 'Aluno' ? 'badge-green' : 'badge-yellow') + '">' + v.tipo + '</span></td>' +
+            '<td>' + v.qtd + '</td>' +
+            '<td class="small">R$ ' + v.total.toFixed(2).replace('.', ',') + '</td>' +
+            '<td class="small">' + v.pagamento + '</td>' +
+            '<td class="small">' + v.horario + '</td>' +
+            '</tr>'
+          ).join('');
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           CARDÁPIO (RF15)
+           ═══════════════════════════════════════════════════════ */
+
+        window.switchCardapioTab = function(tab, btn) {
+          document.querySelectorAll('.cardapio-tab').forEach(el => el.classList.remove('active'));
+          document.querySelectorAll('.cardapio-content').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('cardapio-' + tab).classList.add('active');
+          if (tab === 'mensal') renderCardapioCalendario();
+        };
+
+        // Preencher data atual
+        document.getElementById('cardapioData').value = new Date().toISOString().slice(0,10);
+
+        window.salvarCardapioDiario = function() {
+          const data = document.getElementById('cardapioData').value;
+          const refeicao = document.getElementById('cardapioRefeicao').value;
+          if (!data) { alert('Selecione uma data'); return; }
+
+          const cardapios = DATA.CARDAPIO.get();
+          if (!cardapios[data]) cardapios[data] = {};
+          cardapios[data][refeicao] = {
+            principal: document.getElementById('cardapioPrincipal').value.trim() || '—',
+            veg: document.getElementById('cardapioVeg').value.trim() || '—',
+            acc: document.getElementById('cardapioAcc').value.trim() || '—',
+            sal: document.getElementById('cardapioSal').value.trim() || '—'
+          };
+          DATA.CARDAPIO.set(cardapios);
+
+          const msg = document.getElementById('cardapioSaveMsg');
+          msg.style.display = 'block';
+          msg.style.color = 'var(--success)';
+          msg.innerHTML = '<i class="ti ti-check"></i> Cardápio salvo com sucesso!';
+          setTimeout(() => { msg.style.display = 'none'; }, 3000);
+          renderCardapioCalendario();
+        };
+
+        window.limparCardapioForm = function() {
+          document.getElementById('cardapioPrincipal').value = '';
+          document.getElementById('cardapioVeg').value = '';
+          document.getElementById('cardapioAcc').value = '';
+          document.getElementById('cardapioSal').value = '';
+        };
+
+        // Calendário mensal
+        let calMes = new Date().getMonth();
+        let calAno = new Date().getFullYear();
+        let calDiaSelecionado = null;
+
+        window.mudarMesCardapio = function(delta) {
+          calMes += delta;
+          if (calMes > 11) { calMes = 0; calAno++; }
+          if (calMes < 0) { calMes = 11; calAno--; }
+          renderCardapioCalendario();
+        };
+
+        window.renderCardapioCalendario = function() {
+          const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+          document.getElementById('calMesLabel').textContent = meses[calMes] + ' ' + calAno;
+
+          const primeiroDia = new Date(calAno, calMes, 1).getDay();
+          const totalDias = new Date(calAno, calMes + 1, 0).getDate();
+          const cardapios = DATA.CARDAPIO.get();
+
+          let html = '';
+          const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+          weekdays.forEach(d => { html += '<div class="cal-weekday">' + d + '</div>'; });
+
+          for (let i = 0; i < primeiroDia; i++) {
+            html += '<div class="cal-day empty"></div>';
+          }
+
+          for (let dia = 1; dia <= totalDias; dia++) {
+            const dataStr = calAno + '-' + String(calMes + 1).padStart(2, '0') + '-' + String(dia).padStart(2, '0');
+            const temCardapio = cardapios[dataStr];
+            const selected = calDiaSelecionado === dataStr ? ' selected' : '';
+            html += '<div class="cal-day' + (temCardapio ? ' has-menu' : '') + selected + '" onclick="selecionarDiaCalendario(\'' + dataStr + '\', ' + dia + ')">' + dia + '</div>';
+          }
+
+          document.getElementById('calGrid').innerHTML = html;
+          document.getElementById('calDayEditor').style.display = 'none';
+        };
+
+        window.selecionarDiaCalendario = function(dataStr, dia) {
+          calDiaSelecionado = dataStr;
+          document.querySelectorAll('.cal-day').forEach(el => el.classList.remove('selected'));
+          const cells = document.querySelectorAll('.cal-day');
+          const idx = [...cells].findIndex(c => c.textContent.trim() === String(dia) && !c.classList.contains('empty'));
+          if (idx >= 0) cells[idx].classList.add('selected');
+
+          const cardapios = DATA.CARDAPIO.get();
+          const diaCardapio = cardapios[dataStr] || {};
+
+          const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+          document.getElementById('calDayLabel').textContent = dia + ' de ' + meses[calMes] + ' de ' + calAno;
+
+          document.getElementById('calAlmocoPrincipal').value = (diaCardapio.almoco && diaCardapio.almoco.principal) || '';
+          document.getElementById('calAlmocoVeg').value = (diaCardapio.almoco && diaCardapio.almoco.veg) || '';
+          document.getElementById('calJantaPrincipal').value = (diaCardapio.janta && diaCardapio.janta.principal) || '';
+          document.getElementById('calJantaVeg').value = (diaCardapio.janta && diaCardapio.janta.veg) || '';
+
+          document.getElementById('calDayEditor').style.display = 'block';
+        };
+
+        window.salvarCardapioCalendario = function() {
+          if (!calDiaSelecionado) return;
+          const cardapios = DATA.CARDAPIO.get();
+          if (!cardapios[calDiaSelecionado]) cardapios[calDiaSelecionado] = {};
+
+          cardapios[calDiaSelecionado].almoco = {
+            principal: document.getElementById('calAlmocoPrincipal').value.trim() || '—',
+            veg: document.getElementById('calAlmocoVeg').value.trim() || '—',
+            acc: '—',
+            sal: '—'
+          };
+          cardapios[calDiaSelecionado].janta = {
+            principal: document.getElementById('calJantaPrincipal').value.trim() || '—',
+            veg: document.getElementById('calJantaVeg').value.trim() || '—',
+            acc: '—',
+            sal: '—'
+          };
+          DATA.CARDAPIO.set(cardapios);
+          renderCardapioCalendario();
+
+          const msg = document.getElementById('cardapioSaveMsg');
+          msg.style.display = 'block';
+          msg.style.color = 'var(--success)';
+          msg.innerHTML = '<i class="ti ti-check"></i> Cardápio do dia salvo!';
+          setTimeout(() => { msg.style.display = 'none'; }, 3000);
+        };
+
+        window.removerCardapioDia = function() {
+          if (!calDiaSelecionado) return;
+          const cardapios = DATA.CARDAPIO.get();
+          delete cardapios[calDiaSelecionado];
+          DATA.CARDAPIO.set(cardapios);
+          document.getElementById('calDayEditor').style.display = 'none';
+          renderCardapioCalendario();
+        };
+
+        /* ═══════════════════════════════════════════════════════
+           CONFIGURAÇÕES (RF18)
+           ═══════════════════════════════════════════════════════ */
+
+        let configAtual = null;
+
+        function carregarConfigAtual() {
+          configAtual = DATA.CONFIG.get();
+        }
+
+        window.carregarConfig = function() {
+          const c = DATA.CONFIG.get();
+          document.getElementById('configAlmocoInicio').value = c.horarios.almoco.inicio;
+          document.getElementById('configAlmocoFim').value = c.horarios.almoco.fim;
+          document.getElementById('configJantaInicio').value = c.horarios.janta.inicio;
+          document.getElementById('configJantaFim').value = c.horarios.janta.fim;
+          document.getElementById('configPrecoAluno').value = c.precos.aluno;
+          document.getElementById('configPrecoExterno').value = c.precos.externo;
+          document.getElementById('configLimite').value = c.limiteLotacao;
+          document.getElementById('configSom').checked = c.notificacoes ? c.notificacoes.som : true;
+          document.getElementById('configNotifNegado').checked = c.notificacoes ? c.notificacoes.negado : true;
+          document.getElementById('configPopUp').checked = c.notificacoes ? c.notificacoes.popup : true;
+          document.getElementById('configBackup').value = c.backup || 'semanal';
+        };
+
+        window.salvarConfig = function() {
+          const nova = {
+            horarios: {
+              almoco: { inicio: document.getElementById('configAlmocoInicio').value, fim: document.getElementById('configAlmocoFim').value },
+              janta: { inicio: document.getElementById('configJantaInicio').value, fim: document.getElementById('configJantaFim').value }
+            },
+            precos: {
+              aluno: parseFloat(document.getElementById('configPrecoAluno').value) || 3.50,
+              externo: parseFloat(document.getElementById('configPrecoExterno').value) || 13.00
+            },
+            limiteLotacao: parseInt(document.getElementById('configLimite').value) || 140,
+            notificacoes: {
+              som: document.getElementById('configSom').checked,
+              negado: document.getElementById('configNotifNegado').checked,
+              popup: document.getElementById('configPopUp').checked
+            },
+            backup: document.getElementById('configBackup').value
+          };
+          DATA.CONFIG.set(nova);
+          configAtual = nova;
+
+          const msg = document.getElementById('configSaveMsg');
+          msg.style.display = 'block';
+          setTimeout(() => { msg.style.display = 'none'; }, 3000);
+        };
+
+        /* ═══════════════════════════════════════════════════════
+           FECHAMENTO DE CAIXA (RF19)
+           ═══════════════════════════════════════════════════════ */
+
+        function carregarDadosCaixa() {
+          const validacoes = DATA.VALIDACOES.get();
+          const hoje = new Date().toISOString().slice(0,10);
+          const validacoesHoje = validacoes.filter(v => v.acesso === 'OK' && (v.data === hoje || (v.horario && v.horario.includes(hoje))));
+          const fichasHoje = validacoesHoje.length;
+          const receitaHoje = validacoesHoje.reduce((s, v) => s + (typeof v.valor === 'number' ? v.valor : 0), 0);
+
+          document.getElementById('caixaFichasUtilizadas').textContent = fichasHoje;
+          document.getElementById('caixaReceitaTotal').textContent = 'R$ ' + receitaHoje.toFixed(2).replace('.', ',');
+
+          // Verificar se já foi fechado hoje
+          const fechamentos = DATA.FECHAMENTOS.get();
+          const fechadoHoje = fechamentos.find(f => f.data === hoje);
+          if (fechadoHoje) {
+            document.getElementById('caixaStatus').textContent = 'Fechado';
+            document.getElementById('caixaStatStatus').className = 'caixa-stat caixa-fechado';
+            document.getElementById('btnFecharCaixa').disabled = true;
+            document.getElementById('btnFecharCaixa').style.opacity = 0.5;
+            document.getElementById('btnFecharCaixa').innerHTML = '<i class="ti ti-lock"></i> Caixa Fechado';
+            document.getElementById('caixaUltimoFechamento').textContent = 'Fechado às ' + fechadoHoje.horario;
+          } else {
+            document.getElementById('caixaStatus').textContent = 'Aberto';
+            document.getElementById('caixaStatStatus').className = 'caixa-stat caixa-aberto';
+            document.getElementById('btnFecharCaixa').disabled = false;
+            document.getElementById('btnFecharCaixa').style.opacity = 1;
+            document.getElementById('btnFecharCaixa').innerHTML = '<i class="ti ti-lock"></i> Fechar Caixa do Dia';
+            document.getElementById('caixaUltimoFechamento').textContent = '';
+          }
+        }
+
+        window.fecharCaixa = function() {
+          const validacoes = DATA.VALIDACOES.get();
+          const vendas = DATA.VENDAS.get();
+          const hoje = new Date().toISOString().slice(0,10);
+
+          const fichasHoje = validacoes.filter(v => v.acesso === 'OK').length;
+          const receitaValidacoes = validacoes.filter(v => v.acesso === 'OK').reduce((s, v) => s + (typeof v.valor === 'number' ? v.valor : 0), 0);
+          const receitaVendas = vendas.filter(v => v.data === hoje).reduce((s, v) => s + v.total, 0);
+          const receitaTotal = receitaValidacoes + receitaVendas;
+
+          const fechamentos = DATA.FECHAMENTOS.get();
+          fechamentos.push({
+            data: hoje,
+            horario: new Date().toLocaleTimeString('pt-BR'),
+            fichasUtilizadas: fichasHoje,
+            receitaDigital: receitaValidacoes,
+            receitaPresencial: receitaVendas,
+            receitaTotal: receitaTotal
+          });
+          DATA.FECHAMENTOS.set(fechamentos);
+
+          carregarDadosCaixa();
+          renderFechamentos();
+        };
+
+        function renderFechamentos() {
+          const fechamentos = DATA.FECHAMENTOS.get();
+          const container = document.getElementById('fechamentosList');
+
+          if (fechamentos.length === 0) {
+            container.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">Nenhum fechamento registrado ainda.</div>';
+            return;
+          }
+
+          container.innerHTML = fechamentos.slice().reverse().map(f =>
+            '<div class="fechamento-row">' +
+            '<div class="fechamento-date">' + new Date(f.data + 'T12:00:00').toLocaleDateString('pt-BR') + '</div>' +
+            '<div class="fechamento-info">' +
+            '<span>' + f.fichasUtilizadas + ' fichas</span>' +
+            '<span style="color:var(--accent)">R$ ' + f.receitaTotal.toFixed(2).replace('.', ',') + '</span>' +
+            '<span style="font-size:11px;color:var(--text-muted)">' + f.horario + '</span>' +
+            '</div>' +
+            '</div>'
+          ).join('');
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           PERFIL E TEMA
+           ═══════════════════════════════════════════════════════ */
+
+        const PERFIL_DATA_KEY = 'perfil';
+
+        function carregarPerfil() {
+          const user = DATA.USER.get();
+          const perfilSalvo = DATA._get(PERFIL_DATA_KEY, {});
+
+          document.getElementById('perfilNome').value = perfilSalvo.nome || user.nome || '';
+          document.getElementById('perfilEmail').value = perfilSalvo.email || '';
+          document.getElementById('perfilTelefone').value = perfilSalvo.telefone || '';
+          document.getElementById('perfilUsuario').value = user.perfil === 'admin' ? 'admin' : 'funcionario';
+
+          const label = user.perfil === 'admin' ? 'Administrador' : 'Funcionário';
+          document.getElementById('perfilTipo').value = label;
+
+          document.getElementById('perfilSaveMsg').style.display = 'none';
+          document.getElementById('senhaMsg').style.display = 'none';
+        }
+
+        window.salvarPerfil = function() {
+          const nome = document.getElementById('perfilNome').value.trim();
+          if (!nome) { alert('Digite um nome válido'); return; }
+
+          const perfilAtual = DATA._get(PERFIL_DATA_KEY, {});
+          perfilAtual.nome = nome;
+          perfilAtual.email = document.getElementById('perfilEmail').value.trim();
+          perfilAtual.telefone = document.getElementById('perfilTelefone').value.trim();
+          DATA._set(PERFIL_DATA_KEY, perfilAtual);
+
+          const msg = document.getElementById('perfilSaveMsg');
+          msg.style.display = 'flex';
+          msg.style.color = 'var(--success)';
+          msg.innerHTML = '<i class="ti ti-check"></i> Perfil atualizado!';
+          setTimeout(() => { msg.style.display = 'none'; }, 3000);
+
+          atualizarUserBadge();
+        };
+
+        window.alterarSenha = function() {
+          const senha = document.getElementById('perfilSenha').value;
+          const confirm = document.getElementById('perfilSenhaConfirm').value;
+
+          if (!senha && !confirm) {
+            mostrarSenhaMsg('Preencha os campos de senha', 'var(--text-muted)');
+            return;
+          }
+          if (senha !== confirm) {
+            mostrarSenhaMsg('As senhas não conferem', 'var(--danger)');
+            return;
+          }
+          if (senha.length < 4) {
+            mostrarSenhaMsg('A senha deve ter pelo menos 4 caracteres', 'var(--warning)');
+            return;
+          }
+
+          const user = DATA.USER.get();
+          const usuarios = USUARIOS;
+          const idx = usuarios.findIndex(u => u.usuario === (user.perfil === 'admin' ? 'admin' : 'funcionario'));
+          if (idx >= 0) {
+            usuarios[idx].senha = senha;
+            mostrarSenhaMsg('Senha alterada com sucesso!', 'var(--success)');
+          }
+
+          document.getElementById('perfilSenha').value = '';
+          document.getElementById('perfilSenhaConfirm').value = '';
+        };
+
+        function mostrarSenhaMsg(texto, cor) {
+          const el = document.getElementById('senhaMsg');
+          el.style.display = 'block';
+          el.style.color = cor;
+          el.innerHTML = '<i class="ti ti-' + (cor === 'var(--success)' ? 'check' : 'alert-circle') + '"></i> ' + texto;
+          setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        // Tema escuro (toggle duplo)
+        let temaClaro = false;
+
+        function toggleTemaLight(checked) {
+          temaClaro = checked;
+          aplicarTema();
+          document.getElementById('themeToggle').checked = !checked;
+          DATA._set('tema', { claro: checked });
+        }
+
+        function toggleTema(checked) {
+          temaClaro = !checked;
+          aplicarTema();
+          document.getElementById('themeToggleLight').checked = temaClaro;
+          DATA._set('tema', { claro: temaClaro });
+        }
+
+        function aplicarTema() {
+          const root = document.documentElement;
+          if (temaClaro) {
+            root.style.setProperty('--bg-page', '#f5f5f5');
+            root.style.setProperty('--bg-surface', '#ffffff');
+            root.style.setProperty('--bg-sidebar', '#fafafa');
+            root.style.setProperty('--bg-surface-2', '#f0f0f0');
+            root.style.setProperty('--bg-surface-3', '#e8e8e8');
+            root.style.setProperty('--text-primary', '#1a1a1a');
+            root.style.setProperty('--text-secondary', '#555555');
+            root.style.setProperty('--text-muted', '#999999');
+            root.style.setProperty('--border', 'rgba(0,0,0,0.08)');
+            root.style.setProperty('--border-hover', 'rgba(0,0,0,0.15)');
+          } else {
+            root.style.setProperty('--bg-page', '#0d0d0d');
+            root.style.setProperty('--bg-surface', '#1a1a1a');
+            root.style.setProperty('--bg-sidebar', '#121212');
+            root.style.setProperty('--bg-surface-2', '#222222');
+            root.style.setProperty('--bg-surface-3', '#2a2a2a');
+            root.style.setProperty('--text-primary', '#f5f5f5');
+            root.style.setProperty('--text-secondary', '#a0a0a0');
+            root.style.setProperty('--text-muted', '#666666');
+            root.style.setProperty('--border', 'rgba(255,255,255,0.07)');
+            root.style.setProperty('--border-hover', 'rgba(255,255,255,0.14)');
+          }
+        }
+
+        // Carregar tema salvo
+        (function carregarTemaSalvo() {
+          const tema = DATA._get('tema', { claro: false });
+          temaClaro = tema.claro || false;
+          document.getElementById('themeToggle').checked = !temaClaro;
+          document.getElementById('themeToggleLight').checked = temaClaro;
+          aplicarTema();
+        })();
+
+        /* ═══════════════════════════════════════════════════════
+           INICIALIZAÇÃO
+           ═══════════════════════════════════════════════════════ */
+
+        // Inicializar data do cardápio
+        document.getElementById('cardapioData').valueAsDate = new Date();
+
+        // Atualizar data/hora no topbar
+        function atualizarRelogio() {
+          const now = new Date();
+          const dias = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+          const meses = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+          const subEl = document.getElementById('pageSubtitle');
+          if (subEl && document.getElementById('section-dashboard').style.display !== 'none') {
+            subEl.textContent = dias[now.getDay()] + ', ' + now.getDate() + ' de ' + meses[now.getMonth()] + ' de ' + now.getFullYear();
+          }
+        }
+        setInterval(atualizarRelogio, 60000);
+        atualizarRelogio();
+
+      })();
+    </script>
+  </body>
+</html>
